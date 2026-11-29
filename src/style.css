@@ -405,9 +405,21 @@ main { padding-bottom: 40px; }
 .lab-opts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .lab-opts:empty { display: none; }
 
-/* Footer */
-.foot { max-width: 1240px; margin: 40px auto 0; padding: 32px 24px 60px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 40px; color: var(--ink-2); font-size: 14.5px; }
-.foot h4 { font-size: 16px; margin-bottom: 6px; color: var(--ink); }
+/* About (footer) */
+.about { max-width: 1240px; margin: 56px auto 0; padding: 40px 24px 64px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--ink-2); }
+.about h2 { font-size: 26px; margin-bottom: 20px; color: var(--ink); }
+.about h3 { font-size: 18px; margin-bottom: 12px; color: var(--ink); }
+.about dl { margin: 0; }
+.about dt { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+.about dd { margin: 0; line-height: 1.5; }
+.about-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 28px; }
+.about-ai { margin-top: 32px; padding: 20px; border-radius: 16px; background: var(--surface-2); display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 4px 32px; }
+.about-ai h3 { grid-column: 1 / -1; }
+.ai-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+.sessions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sessions li { display: flex; gap: 12px; }
+.sessions time { flex: none; width: 4.2em; font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 650; }
+mark.todo { background: transparent; color: var(--alarm); border: 1.5px dashed var(--alarm); border-radius: 6px; padding: 0 6px; }
 
 /* ------------------------------------------------------------------------ */
 @media (max-width: 960px) {
@@ -415,11 +427,15 @@ main { padding-bottom: 40px; }
   .fig, .lab-body { grid-template-columns: 1fr; }
   .trio { grid-template-columns: 1fr; }
   .race { grid-template-columns: 1fr; }
-  .foot { grid-template-columns: 1fr; }
+  .about-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about-ai { grid-template-columns: 1fr; gap: 20px; }
 }
 @media (max-width: 560px) {
   body { font-size: 16px; }
   .chapter { padding: 52px 16px 0; }
+  .about { padding-left: 16px; padding-right: 16px; }
+  .about-grid, .ai-facts { grid-template-columns: 1fr; }
+  .about-ai { padding: 16px; }
   .hero { padding-left: 16px; padding-right: 16px; }
   .fig { padding: 10px; border-radius: 16px; }
   .brush { width: 32px; height: 32px; }

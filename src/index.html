@@ -14,14 +14,12 @@
     <p class="eyebrow">AI-Based Mathematical Discovery · Visualization</p>
     <h1>Four colors,<br>one at a time</h1>
     <p class="lede">
-      Every map can be colored with four colors so that no two neighbors match. That is
-      the Four Color Theorem. It says the coloring <em>exists</em>. It does not say how to
-      find it. Finding it is a search, and a search can be blind or it can look ahead.
-      This page draws the search as it happens.
+      Any map can be colored with four colors so that neighbors never match.
+      Finding that coloring is a search. This page draws it.
     </p>
     <p class="hero-key">
-      <span class="key-chip"><i class="stripe-demo"></i>stripes: the only colors a region can still take</span>
-      <span class="key-chip"><i class="dead-demo"></i>no color left</span>
+      <span class="key-chip"><i class="stripe-demo"></i>colors still possible</span>
+      <span class="key-chip"><i class="dead-demo"></i>none left</span>
     </p>
   </div>
   <figure class="hero-fig" id="hero"></figure>
@@ -35,13 +33,8 @@
     <p class="num">1</p>
     <h2>The rule</h2>
     <p>
-      Two regions are <b>neighbors</b> when they share a stretch of border. Then they must
-      get different colors. Regions that touch only at a single point (<span class="contact-key"></span>)
-      are not neighbors and may match.
-    </p>
-    <p>
-      Pick a color and click regions to paint. A border lights up red when both sides
-      match.
+      Regions that share a border must differ. Touching at a point
+      (<span class="contact-key"></span>) doesn't count. Click to paint.
     </p>
   </div>
   <figure class="fig">
@@ -60,9 +53,7 @@
       <div class="readout" id="f1-readout"></div>
       <div class="note">
         <h4>A map is a graph</h4>
-        <p>Drag the slider. Each region shrinks to a dot, and each shared border becomes a line
-        between two dots. Coloring the map is exactly coloring the dots so that joined dots differ.
-        From here on, only this network matters, not the shapes.</p>
+        <p>Drag the slider: regions become dots, borders become lines.</p>
       </div>
       <div class="tabs small" id="f1-maps"></div>
     </aside>
@@ -74,9 +65,7 @@
   <div class="prose">
     <p class="num">2</p>
     <h2>Why three colors are not enough</h2>
-    <p>
-      Five regions around a center. You get only three colors here. Try it.
-    </p>
+    <p>Five regions around a center, three colors. Try it.</p>
   </div>
   <figure class="fig">
     <div class="fig-main">
@@ -98,14 +87,8 @@
     <p class="num">3</p>
     <h2>Every choice takes options away</h2>
     <p>
-      An uncolored region stays bare while all four colors are open. Once a neighbor takes a color,
-      it becomes <b>striped</b> with the colors it can still take. Paint a region and watch its color
-      fly across each border: every neighbor loses that stripe.
-    </p>
-    <p>
-      A region down to one stripe has no choice left. A region with <b>no stripes</b> is
-      dead: nothing you do to it can work, and some earlier choice must change. Try to color this map
-      without killing a region.
+      <b>Stripes</b> are the colors a region can still take. Paint a region, and its
+      neighbors lose that stripe. No stripes left: <b>dead</b>.
     </p>
   </div>
   <figure class="fig">
@@ -128,12 +111,8 @@
     <p class="num">4</p>
     <h2>Greedy: decide and never look back</h2>
     <p>
-      The simplest method visits the regions in a fixed order and gives each one the
-      first color still free (1 = blue, 2 = yellow, 3 = pink, 4 = green). It never revisits a choice.
-    </p>
-    <p>
-      Play it. Watch region <b>L</b> in the middle lose its stripes one by one. Greedy is not
-      looking at L, so it walks straight into the trap.
+      Color the regions in order, each with the first free color. Never go back.
+      Watch <b>L</b>.
     </p>
   </div>
   <figure class="fig">
@@ -155,13 +134,8 @@
     <p class="num">5</p>
     <h2>Color the most cornered region first</h2>
     <p>
-      The trap had a warning sign: a region with few stripes left. DSATUR (Brélaz, 1979)
-      watches for it. It always colors next the region whose neighbors already use the most
-      colors, which is the region with the <b>fewest stripes</b>. It deals with each
-      emergency before it gets worse.
-    </p>
-    <p>
-      Same 32-region map, same rule for picking a color. Only the choice of the next region differs.
+      DSATUR (Brélaz, 1979) always colors the region with the <b>fewest stripes</b> next.
+      Same map; only the order differs.
     </p>
   </div>
   <figure class="fig fig-wide">
@@ -178,8 +152,7 @@
       </div>
     </div>
     <div id="f5-player"></div>
-    <figcaption>The dashed outline marks the region each method will color next. Greedy's next
-      region is just the next letter. DSATUR's is always one with the fewest stripes.</figcaption>
+    <figcaption>Dashed outline: the region colored next.</figcaption>
   </figure>
 </section>
 
@@ -189,14 +162,8 @@
     <p class="num">6</p>
     <h2>Backtracking: undo and try again</h2>
     <p>
-      DSATUR usually works, but nothing guarantees it. <b>Backtracking</b> always finds a
-      coloring if one exists. When a region has no color left, it goes back to the previous
-      region in the order and tries that region's next color, then the one before, and so on.
-    </p>
-    <p>
-      Every attempt becomes a branch of a <b>search tree</b>: one level per region, one branch
-      per color tried. <b class="alarm-text">Red</b> branches were grown while some region
-      on the map was already dead. Nothing grown there could ever succeed.
+      At a dead end, undo the last choice and try its next color. Every try is a branch.
+      <b class="alarm-text">Red</b> branches were grown after some region was already dead.
     </p>
   </div>
   <figure class="fig">
@@ -207,7 +174,7 @@
     <aside class="fig-side">
       <div class="tree-box">
         <div class="tree-host" id="f6-tree"></div>
-        <p class="tree-caption">Top: the first region in the order. Each level down: the next region. Click any branch to jump there.</p>
+        <p class="tree-caption">Click a branch to jump there.</p>
       </div>
       <div class="readout" id="f6-readout"></div>
     </aside>
@@ -220,17 +187,9 @@
     <p class="num">7</p>
     <h2>Most of the search was wasted</h2>
     <p>
-      Plain backtracking only notices a dead region when it reaches that region in its order.
-      Until then it keeps building on a coloring that cannot be completed: that is the red.
+      Backtracking sees a dead region only when it gets there. <b>Forward checking</b> sees
+      it at once, so it grows no red. Add <b>most cornered first</b>, and almost nothing is left.
     </p>
-    <p>
-      <b>Forward checking</b> keeps the stripes up to date for every region and undoes a choice
-      the moment any region runs out. It never grows a red branch, so its tree is the same tree
-      with every red branch cut off. Add DSATUR's idea, <b>most cornered first</b>, and there is
-      almost nothing left to cut.
-    </p>
-    <p>Here are three searches on the same 30-region map. The first two follow the same unlucky
-      order; the third chooses its own.</p>
   </div>
   <figure class="fig fig-wide">
     <div class="trio" id="f7-trio"></div>
@@ -238,8 +197,7 @@
       <button class="btn btn-main" id="f7-run" type="button">Run all three</button>
       <span class="trio-clock" id="f7-clock"></span>
     </div>
-    <figcaption>All three trees use the same scale, so a tree's width shows how much it tried. The
-      searches run side by side at the same pace, one try per tick.</figcaption>
+    <figcaption>Same map, same scale: a tree's width is how much it tried.</figcaption>
   </figure>
 </section>
 
@@ -249,15 +207,8 @@
     <p class="num">8</p>
     <h2>Kempe's trick: repair instead of undo</h2>
     <p>
-      Back to greedy, stuck at <b>L</b>. Its five neighbors use all four colors. Instead of
-      undoing anything, A. B. Kempe (1879) suggested <b>swapping two colors</b> in part of the map.
-    </p>
-    <p>
-      Pick a neighbor of L, say one colored yellow, and a second color, say green. Its
-      <b>Kempe chain</b> is everything you can reach from it by walking through yellow and green
-      regions. Swap yellow and green inside the chain. No new clash can appear: regions
-      outside the chain that touch it are neither yellow nor green. If the chain doesn't come
-      back to L through another neighbor, the swap frees a color for L.
+      Greedy is stuck at <b>L</b> again. Instead of undoing, swap two colors inside a
+      <b>Kempe chain</b> (Kempe, 1879). Click a neighbor of L, then a second color.
     </p>
   </div>
   <figure class="fig">
@@ -271,10 +222,8 @@
   </figure>
   <div class="prose after">
     <p>
-      Kempe believed this trick always works, and published it as a proof of the Four
-      Color Theorem. Eleven years later, Heawood (1890) found a map where Kempe's double swap
-      fails. The argument was still strong enough to prove that <em>five</em> colors always suffice.
-      Four had to wait until 1976, when Appel and Haken checked 1,936 cases by computer.
+      Kempe called this a proof of the Four Color Theorem. Heawood (1890) found a map where
+      it fails. A proof came only in 1976, by computer.
     </p>
   </div>
 </section>
@@ -285,13 +234,9 @@
     <p class="num">9</p>
     <h2>Why a coloring always exists: peel the map</h2>
     <p>
-      Euler's formula implies that every map has a region with at most <b>five</b> neighbors.
-      Remove it. The rest is a smaller map, so it has one too. Keep peeling until nothing is left.
-    </p>
-    <p>
-      Then put the regions back in reverse order. Each one returns next to at most five
-      colored neighbors, so with six colors a free one is always there. That is a complete
-      proof that six colors suffice. Kempe chains bring it down to five.
+      Every map has a region with at most <b>five</b> neighbors (Euler). Peel it off, repeat,
+      then put the regions back in reverse. Each returns next to at most five colors, so
+      <b>six</b> always suffice.
     </p>
   </div>
   <figure class="fig">
@@ -311,7 +256,7 @@
   <div class="prose">
     <p class="num">10</p>
     <h2>Playground</h2>
-    <p>Any map, any method. Bigger maps make the differences sharper.</p>
+    <p>Any map, any method.</p>
   </div>
   <figure class="fig fig-lab">
     <div class="lab-bar">
@@ -336,20 +281,33 @@
 
 </main>
 
-<footer class="foot">
-  <div>
-    <h4>How the page checks itself</h4>
-    <p>Neighbors are computed from the drawn shapes: two borders must overlap along a segment.
-    A separate checker uses the neighbor list the map generator recorded from its Voronoi cells,
-    and every run shown here is re-checked step by step against it in the test suite. That
-    includes the claim in section 7 that forward checking's tree is exactly backtracking's tree
-    without the red branches.</p>
-  </div>
-  <div>
-    <h4>The maps</h4>
-    <p>Generated: Poisson-disc points become Voronoi cells, noise decides which cells are land,
-    and regions grow from seeds at uneven speeds. Each shared border is stored once, so both
-    neighbors use exactly the same line.</p>
+<footer class="about" id="about">
+  <h2>About this page</h2>
+  <dl class="about-grid">
+    <div><dt>For</dt><dd>People who know the Four Color Theorem by name, but not graph theory.</dd></div>
+    <div><dt>Message</dt><dd>A coloring always exists, but finding it is a search. Looking ahead shrinks it from 9,254 tries to 30.</dd></div>
+    <div><dt>Why a picture</dt><dd>“Stuck” and “wasted” are hard to explain and easy to see: stripes run out, branches turn red.</dd></div>
+    <div><dt>Look</dt><dd>One visual language (bare, striped, dead), one figure per idea. Colors checked for color blindness, in light and dark.</dd></div>
+    <div><dt>Workflow</dt><dd>Semi-autonomous: the AI wrote and tested the code; I reviewed the page and decided what to change.</dd></div>
+    <div><dt>When it stalled</dt><dd>Nov 14: the page was a control panel that taught nothing. Rebuilt from scratch around the stripes.</dd></div>
+    <div><dt>Hardest part</dt><dd>Maps where each lesson really happens: generated, then searched seed by seed.</dd></div>
+    <div><dt>Checked</dt><dd>Tests re-check every step and every claim here against an independent neighbor list. Not yet re-traced by hand.</dd></div>
+  </dl>
+  <div class="about-ai">
+    <h3>AI use</h3>
+    <dl class="ai-facts">
+      <div><dt>Tool</dt><dd>Claude Code (cloud) · <mark class="todo">model, version</mark></dd></div>
+      <div><dt>Conversations</dt><dd><mark class="todo">number</mark></dd></div>
+      <div><dt>AI did</dt><dd>All code (algorithms, map generator, figures), the tests, palette checks, first drafts of the text.</dd></div>
+      <div><dt>I did</dt><dd>Topic and proposal, the critique behind each rebuild, what to keep and what to cut.</dd></div>
+    </dl>
+    <ol class="sessions">
+      <li><time datetime="2026-10-28">Oct 28</time>Plan from the proposal; first demo</li>
+      <li><time datetime="2026-10-29">Oct 29</time>Generated maps; seven algorithms</li>
+      <li><time datetime="2026-11-14">Nov 14</time>Rebuilt as a story in one visual language</li>
+      <li><time datetime="2026-11-17">Nov 17</time>Published on GitHub Pages</li>
+      <li><time datetime="2026-11-29">Nov 29</time>Less text; this section</li>
+    </ol>
   </div>
 </footer>
 

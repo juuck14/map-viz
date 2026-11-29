@@ -233,3 +233,34 @@ mode and at 390 px, and runs all 7 methods on all 8 maps, with no page errors.
 - [ ] Watch someone from the target audience go through §3–§7. Do the stripes read as
       "still possible" without the legend?
 - [ ] Re-trace the golden examples by hand (carried over).
+
+## 2026-11-29 — session 4: course notices, less text, an "About" section
+
+**Prompts (summary).**
+
+1. (A zip of the anonymized KLMS notices, no message.) The AI added it as `ref/notice/`.
+   It also removed `ref/pasted.txt` (the raw 10/13 notice, with the TA's name and the
+   professor's email) and the lecture PDF from the public tree.
+2. "At the presentation, do I just open the site and demo it?" The AI listed what the
+   notices ask for besides the demo: the file due 12/1, the model and version, and a
+   4-minute slot including questions.
+3. "Put the things I must say in the talk at the bottom of the site. Also, I think there
+   is still too much text."
+
+**What changed.**
+
+- **Less text.** Section text went from 894 to 330 words, and the hero from 80 to 39.
+  Each section now has one short paragraph. Side-panel messages are one line, for
+  example "Dead since step 10. No going back." instead of two paragraphs.
+- **About this page** replaced the footer. It covers audience, message, why a picture,
+  look, workflow, where it stalled, the hardest part, what is checked, and AI use (tool,
+  what the AI did, what the author did, dates of the sessions).
+- The model, its version and the number of conversations are left as marked blanks.
+
+**Notes.** The raw notice and the lecture PDF are still in `main`'s git history.
+
+**Still to do by a human.**
+
+- [ ] Fill in the two blanks (`<mark class="todo">`) in `src/index.html`: model and
+      version, and the number of conversations. Then run `npm run build`.
+- [ ] Check that the "I did" and "Checked" lines say what you want to say.

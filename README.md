@@ -43,6 +43,10 @@ The page is a story in ten sections. Each has one figure for one mechanism.
 | 9 | Peel the map | Remove the region with the fewest neighbors, again and again, then rebuild. This is the idea behind the six- and five-color proofs. |
 | 10 | Playground | Seven methods on eight maps, with orders, the search tree, and step explanations. |
 
+Below the sections, **About this page** sums up what the course presentation asks for:
+audience, message, why a picture helps, the look, the workflow, where it stalled, what is
+checked, and how AI was used.
+
 Section 7 rests on a fact the tests check node for node: forward checking's search tree
 is exactly backtracking's tree with every branch below a doomed choice removed.
 

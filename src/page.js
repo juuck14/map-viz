@@ -184,12 +184,12 @@
         <div class="stat ${clashes.length ? 'bad' : ''}"><b>${clashes.length}</b><span>${clashes.length === 1 ? 'clash' : 'clashes'}</span></div></div>`;
       if (hov >= 0) {
         const pc = g.pointContacts[hov];
-        html += `<p class="hov-info">${nm(g, hov)} has ${plural(g.neighbors[hov].length, 'neighbor')}: ${nms(g, g.neighbors[hov])}.`;
-        if (pc.length) html += ` It touches ${nms(g, pc)} only at a point, so ${pc.length === 1 ? 'that is' : 'those are'} not neighbors.`;
+        html += `<p class="hov-info">Neighbors of ${nm(g, hov)}: ${nms(g, g.neighbors[hov])}.`;
+        if (pc.length) html += ` Only a point: ${nms(g, pc)}.`;
         html += '</p>';
-      } else if (done) html += `<p class="ok">Done: every border separates two different colors.</p>`;
-      else if (clashes.length) html += `<p>Clash: ${list(clashes.map(([i, j]) => `${nm(g, i)}–${nm(g, j)}`))} share a border and a color.</p>`;
-      else html += `<p class="muted">Hover over a region to see its neighbors.</p>`;
+      } else if (done) html += `<p class="ok">Done.</p>`;
+      else if (clashes.length) html += `<p>Clash: ${list(clashes.map(([i, j]) => `${nm(g, i)}–${nm(g, j)}`))}.</p>`;
+      else html += `<p class="muted">Hover a region to see its neighbors.</p>`;
       readout.innerHTML = html;
     }
 
@@ -243,13 +243,12 @@
       let html = '';
       if (why) {
         html = `<h4>The ring is odd</h4>
-          <p>${nm(g, center)} touches all five others, so none of them can share its color. They have
-          only two colors between them. Going around the ring, the two colors must alternate:
-          ${ring.map((v, k) => `${nm(g, v)}&nbsp;${sw(k % 2 ? 2 : 1)}`).join(' → ')} → back to ${nm(g, ring[0])}.</p>
-          <p>Five is odd, so the last region sits next to the first with the same color. Every odd ring around a center needs a fourth color.</p>`;
+          <p>${nm(g, center)} touches all five, so the ring gets two colors, and they must alternate:
+          ${ring.map((v, k) => `${nm(g, v)}&nbsp;${sw(k % 2 ? 2 : 1)}`).join(' → ')} → ${nm(g, ring[0])}.</p>
+          <p>Five is odd, so the ends clash.</p>`;
       } else if (dead.length) {
-        html = `<p class="bad-text">${nm(g, dead[0])} has no color left: its neighbors already use all three.</p>
-          <p class="muted">Erase and try again, or press “Show why”.</p>`;
+        html = `<p class="bad-text">${nm(g, dead[0])} has no color left.</p>
+          <p class="muted">Erase, or press “Show why”.</p>`;
       } else if (colors.every((c) => c) && !clashes.length) {
         html = `<p class="ok">You did it?</p>`;
       } else if (clashes.length) {
@@ -319,15 +318,15 @@
       if (dead.length) {
         const v = dead[0];
         html += `<div class="callout bad"><h4>${nm(g, v)} is dead</h4>${slots(g, colors, v)}
-          <p>Every color is used by a neighbor. Nothing can be done at ${nm(g, v)} itself: one of the arrows has to change.</p></div>`;
+          <p>One of the arrows has to change.</p></div>`;
       } else if (clashes.length) {
         html += `<p class="bad-text">Clash on ${list(clashes.map(([i, j]) => `${nm(g, i)}–${nm(g, j)}`))}.</p>`;
       } else if (colors.every((c) => c)) {
         html += `<p class="ok">All ${g.n} regions colored, no clashes.</p>`;
       } else if (forced.length) {
-        html += `<p>Forced: ${list(forced.map((v) => `${nm(g, v)} ${sw(bitsOf(masks[v])[0])}`))}. Only one stripe left.</p>`;
+        html += `<p>Forced: ${list(forced.map((v) => `${nm(g, v)} ${sw(bitsOf(masks[v])[0])}`))}.</p>`;
       } else {
-        html += `<p class="muted">Pick a color and paint. Try the alphabetical order, each with the first free color.</p>`;
+        html += `<p class="muted">Try to color it without killing a region.</p>`;
       }
       readout.innerHTML = html;
     }
@@ -348,44 +347,44 @@
     const before = prev ? prev.colors : s.colors;
     switch (s.kind) {
       case 'start':
-        return `<p class="muted">Nothing colored yet. Press play, or step with →.</p>`;
+        return `<p class="muted">Press play.</p>`;
       case 'init':
-        return `<p>Every region starts with a random color: <b>${plural(s.conflicts, 'clashing border')}</b>.</p>`;
+        return `<p>Random start: <b>${plural(s.conflicts, 'clash', 'clashes')}</b>.</p>`;
       case 'assign': {
         let why = '';
         if (algo === 'dsatur' && s.score)
-          why = `<p class="why">Picked because its neighbors already use ${plural(s.score.saturation, 'color')}, more than any other uncolored region${s.reason === 'free' ? ' (tie broken by more uncolored neighbors)' : s.reason === 'letter' ? ' (tie broken by letter)' : ''}.</p>`;
+          why = `<p class="why">Fewest stripes: ${plural(4 - s.score.saturation, 'color')} left.</p>`;
         if (algo === 'forward' && s.why && s.why.left !== undefined)
           why = `<p class="why">Most cornered: ${plural(s.why.left, 'color')} left.</p>`;
-        if (algo === 'peeling') why = `<p class="why">Put back in reverse order. Its neighbors already back use at most 5 colors.</p>`;
+        if (algo === 'peeling') why = `<p class="why">At most 5 colored neighbors.</p>`;
         const pr = s.pruned && s.pruned.length ? `<p>Crosses ${swn(s.color)} off ${nms(g, s.pruned)}.</p>` : '';
         return `<h4>${nm(g, s.v)} takes ${swn(s.color)}</h4>${slots(g, before, s.v, { tried: s.tried ? prev.tried[s.v] : 0, chosen: s.color })}${why}${pr}`;
       }
       case 'stuck': {
         const since = dead ? deadSince(dead, s.v, k) : k;
         const late = k - since;
+        const ends = algo === 'greedy' || algo === 'dsatur' ? ' No going back.' : '';
         return `<div class="callout bad"><h4>Stuck at ${nm(g, s.v)}</h4>${slots(g, s.colors, s.v)}
-          <p>All four colors are taken around ${nm(g, s.v)}.${late > 0 ? ` It has had no color left since step ${since}. That was ${plural(late, 'step')} ago, but ${algo === 'greedy' ? 'greedy' : 'this method'} only looks at one region at a time.` : ''}</p>
-          ${algo === 'greedy' || algo === 'dsatur' ? `<p>This method never changes a color it has set, so the run ends here, even though the map can be colored.</p>` : ''}</div>`;
+          <p>${late > 0 ? `Dead since step ${since}.` : 'No color left.'}${ends}</p></div>`;
       }
       case 'deadend':
-        return `<div class="callout bad"><h4>Dead end at ${nm(g, s.v)}</h4>${slots(g, s.colors, s.v, { tried: prev ? prev.tried[s.v] : 0 })}<p>No color left to try. Go back one region.</p></div>`;
+        return `<div class="callout bad"><h4>Dead end at ${nm(g, s.v)}</h4>${slots(g, s.colors, s.v, { tried: prev ? prev.tried[s.v] : 0 })}<p>Go back one region.</p></div>`;
       case 'undo':
         return s.wipeout
-          ? `<h4>Undo ${nm(g, s.v)} ${sw(s.color)}</h4><p>It left ${nm(g, s.from)} with nothing. Try ${nm(g, s.v)}'s next color.</p>`
-          : `<h4>Back to ${nm(g, s.v)}</h4><p>Remove its ${swn(s.color)} and try its next color.</p>`;
+          ? `<h4>Undo ${nm(g, s.v)} ${sw(s.color)}</h4><p>It emptied ${nm(g, s.from)}.</p>`
+          : `<h4>Back to ${nm(g, s.v)}</h4><p>Try its next color.</p>`;
       case 'wipeout':
-        return `<div class="callout bad"><h4>${nm(g, s.u)} ran out</h4><p>Coloring ${nm(g, s.v)} ${sw(s.color)} took the last stripe from ${nm(g, s.u)}. Forward checking sees it now, not later.</p></div>`;
+        return `<div class="callout bad"><h4>${nm(g, s.u)} ran out</h4><p>Caught now, not later.</p></div>`;
       case 'chain':
-        return `<div class="callout chain"><h4>Kempe chain for ${nm(g, s.v)}</h4>${slots(g, s.colors, s.v)}<p>Regions colored ${swn(s.a)} or ${swn(s.b)} connected to ${nms(g, s.starts)}: ${nms(g, s.chain)}. Swap the two colors inside it.</p></div>`;
+        return `<div class="callout chain"><h4>Kempe chain for ${nm(g, s.v)}</h4>${slots(g, s.colors, s.v)}<p>Swap ${sw(s.a)}↔${sw(s.b)} in ${nms(g, s.chain)}.</p></div>`;
       case 'swap':
         return `<h4>Swapped ${sw(s.a)}↔${sw(s.b)}</h4><p>${nm(g, s.v)} now has ${swn(s.a)} free.</p>`;
       case 'peel':
-        return `<h4>Remove ${nm(g, s.v)}</h4><p>It has ${plural(s.degree, 'neighbor')} left, the fewest on the map.</p>`;
+        return `<h4>Remove ${nm(g, s.v)}</h4><p>${plural(s.degree, 'neighbor')} left, the fewest.</p>`;
       case 'move':
-        return `<h4>${nm(g, s.v)}: ${sw(s.from)} → ${sw(s.to)}</h4><p>${s.random ? 'No move helps, so a random one.' : 'The color with the fewest clashing neighbors.'} Clashing borders now: <b>${s.conflicts}</b>.</p>`;
+        return `<h4>${nm(g, s.v)}: ${sw(s.from)} → ${sw(s.to)}</h4><p>${s.random ? 'Random move.' : 'Fewest clashes.'} Clashes: <b>${s.conflicts}</b>.</p>`;
       case 'done':
-        return `<div class="callout good"><h4>Done</h4><p>Every region colored, no clashes, ${plural(s.used, 'color')} used.</p></div>`;
+        return `<div class="callout good"><h4>Done</h4><p>${plural(s.used, 'color')} used.</p></div>`;
       case 'limit':
         return `<div class="callout bad"><h4>Gave up</h4><p>Stopped after ${plural(trace.steps.length - 1, 'step')}.</p></div>`;
       case 'fail':
@@ -394,7 +393,7 @@
     return '';
   }
 
-  const DOOM_KEY = '<span><i class="tk"></i>one column per step, in the color chosen</span><span><i></i>a region already has no color left</span>';
+  const DOOM_KEY = '<span><i class="tk"></i>one column per step</span><span><i></i>some region already dead</span>';
 
   const tickOf = (s) =>
     ({ assign: s.color, stuck: 'bad', deadend: 'bad', wipeout: 'bad', undo: 'undo', done: 'done', limit: 'bad', fail: 'bad', move: s.to, chain: 'other', swap: 'other', peel: 'undo' })[s.kind] || null;
@@ -511,14 +510,12 @@
           const nx = L.trace.steps[kk + 1];
           showStep(L.view, L.trace, kk, pk, g, { dead: L.dead, next: nx && nx.v !== undefined ? nx.v : -1 });
           let txt = '';
-          if (s.kind === 'start') txt = `${g.n} regions to color.`;
-          else if (s.kind === 'assign') {
-            const k2 = s.available.length;
-            txt = `Step ${kk}: ${nm(g, s.v)} takes ${sw(s.color)}. It had ${plural(k2, 'option')}.`;
-          } else if (s.kind === 'stuck') txt = `<span class="bad-text">Stuck at ${nm(g, s.v)} after ${plural(kk - 1, 'region')}: no color left.</span>`;
-          else if (s.kind === 'done') txt = `<span class="ok">Done: all ${g.n} regions colored.</span>`;
+          if (s.kind === 'start') txt = `${g.n} regions.`;
+          else if (s.kind === 'assign') txt = `${nm(g, s.v)} takes ${sw(s.color)} (${plural(s.available.length, 'option')}).`;
+          else if (s.kind === 'stuck') txt = `<span class="bad-text">Stuck at ${nm(g, s.v)}.</span>`;
+          else if (s.kind === 'done') txt = `<span class="ok">Done.</span>`;
           const deadNow = L.dead[kk].filter((v) => v !== s.v);
-          if (deadNow.length && s.kind !== 'stuck') txt += ` <span class="bad-text">${nms(g, deadNow)} already has no color left.</span>`;
+          if (deadNow.length && s.kind !== 'stuck') txt += ` <span class="bad-text">${nms(g, deadNow)} already dead.</span>`;
           L.status.innerHTML = txt;
         }
       },
@@ -570,7 +567,7 @@
         if (deadNow.length && s.kind !== 'deadend') {
           const v = deadNow[0];
           const since = deadSince(dead, v, k);
-          html += `<div class="callout bad soft"><p>${nm(g, v)} has had no color left since step ${since}. Backtracking won't notice until it reaches ${nm(g, v)} in its order, so everything it does until then is wasted.</p></div>`;
+          html += `<div class="callout bad soft"><p>${nm(g, v)} dead since step ${since}. Wasted until the search reaches it.</p></div>`;
         }
         readout.innerHTML = html;
       },
@@ -697,12 +694,12 @@
       if (done) {
         view.showChain([]);
         html += colors[target]
-          ? `<div class="callout good"><p>${nm(g, target)} takes ${swn(colors[target])}. Nothing else was undone.</p></div>`
-          : `<div class="callout bad"><p>The swap kept the map valid but freed nothing for ${nm(g, target)}. Try another chain.</p></div>`;
+          ? `<div class="callout good"><p>${nm(g, target)} takes ${swn(colors[target])}. Nothing undone.</p></div>`
+          : `<div class="callout bad"><p>Nothing freed for ${nm(g, target)}. Try another chain.</p></div>`;
         tools.append(h('button', { type: 'button', class: 'btn', onclick: reset }, 'Start over'));
       } else if (pick < 0) {
         view.showChain([]);
-        html += `<p class="muted">Click one of the outlined neighbors of ${nm(g, target)}.</p>`;
+        html += `<p class="muted">Click an outlined neighbor of ${nm(g, target)}.</p>`;
       } else {
         const a = colors[pick];
         tools.append(h('span', { class: 'tools-label' }, `Swap ${NAMES[a]} with`));
@@ -720,11 +717,11 @@
           const info = chainInfo();
           view.showChain(info.chain);
           for (const v of info.chain) if (!marks[v] || marks[v] === 'cand') marks[v] = 'chain';
-          html += `<p>Kempe chain of ${nm(g, pick)} in ${swn(a)} and ${swn(partner)}: ${nms(g, info.chain)}.</p>`;
-          if (info.ok) html += `<div class="callout good"><p>No other neighbor of ${nm(g, target)} is in it, and none is ${sw(a)} outside it. After the swap no neighbor of ${nm(g, target)} is ${sw(a)}.</p></div>`;
+          html += `<p>Chain: ${nms(g, info.chain)}.</p>`;
+          if (info.ok) html += `<div class="callout good"><p>Works: after the swap, no neighbor of ${nm(g, target)} is ${sw(a)}.</p></div>`;
           else if (info.reachB.length)
-            html += `<div class="callout bad"><p>The chain comes back to ${nm(g, target)} through ${nms(g, info.reachB)} (${sw(partner)}). After the swap that region is ${sw(a)}, so ${sw(a)} is still blocked.</p></div>`;
-          else html += `<div class="callout bad"><p>${nms(g, info.otherA)} also ${info.otherA.length === 1 ? 'is' : 'are'} ${sw(a)} but not in this chain, so ${sw(a)} stays blocked.</p></div>`;
+            html += `<div class="callout bad"><p>Fails: the chain loops back to ${nm(g, target)} through ${nms(g, info.reachB)}.</p></div>`;
+          else html += `<div class="callout bad"><p>Fails: ${nms(g, info.otherA)} ${info.otherA.length === 1 ? 'is' : 'are'} ${sw(a)} too, outside the chain.</p></div>`;
           const go = h('button', { type: 'button', class: 'btn btn-main' }, 'Swap');
           go.addEventListener('click', () => {
             const { chain } = info;
@@ -739,7 +736,7 @@
             });
           });
           tools.append(go);
-        } else html += `<p class="muted">Now choose the second color.</p>`;
+        } else html += `<p class="muted">Pick a second color.</p>`;
       }
       view.setMarks(marks);
       readout.innerHTML = html;
@@ -789,8 +786,8 @@
           if (top < stack.scrollTop + 30 || top > stack.scrollTop + stack.clientHeight - 30) stack.scrollTop = top - stack.clientHeight / 2;
         }
         let html = describe('peeling', trace, k, g);
-        if (s.kind === 'assign') html = `<h4>${nm(g, s.v)} comes back</h4>${slots(g, trace.steps[k - 1].colors, s.v, { chosen: s.color })}<p>It returns next to ${plural(g.neighbors[s.v].filter((u) => trace.steps[k - 1].colors[u]).length, 'colored neighbor')}, never more than when it left.</p>`;
-        if (s.kind === 'peel' && k === peels.length) html += `<p>Nothing left. Now put them back, last removed first.</p>`;
+        if (s.kind === 'assign') html = `<h4>${nm(g, s.v)} comes back</h4>${slots(g, trace.steps[k - 1].colors, s.v, { chosen: s.color })}<p>${plural(g.neighbors[s.v].filter((u) => trace.steps[k - 1].colors[u]).length, 'colored neighbor')}.</p>`;
+        if (s.kind === 'peel' && k === peels.length) html += `<p>Now put them back.</p>`;
         readout.innerHTML = html;
       },
       tick: (k) => tickOf(trace.steps[k]),
