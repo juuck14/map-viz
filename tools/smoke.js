@@ -92,11 +92,7 @@ const pageUrl = 'file://' + path.join(__dirname, '..', 'dist', 'index.html');
     expect(/takes/.test(await text('#f8-readout')), 'section 8: L gets a color after the swap');
     await shoot('#kempe', 's8-swapped');
 
-    // 9: peel and rebuild.
-    await page.locator('#f9-player .pbtn-last').click();
-    expect(/Done/.test(await text('#f9-readout')), 'section 9: rebuild finishes');
-
-    // 10: every method on every map (desktop light only; it is slow).
+    // 9: every method on every map (desktop light only; it is slow).
     if (tag === 'light-1360') {
       const maps = await page.locator('#lab-maps .tab').count();
       const algos = await page.locator('#lab-algos .tab').count();

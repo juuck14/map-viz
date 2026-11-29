@@ -28,7 +28,7 @@ visible on the map before any text explains them.
 
 ## What it shows
 
-The page is a story in ten sections. Each has one figure for one mechanism.
+The page is a story in nine sections. Each has one figure for one mechanism.
 
 | § | Section | What the figure shows |
 |---|---|---|
@@ -40,8 +40,7 @@ The page is a story in ten sections. Each has one figure for one mechanism.
 | 6 | Backtracking | The map and a growing search tree, in sync. Branches grown while some region was already dead are red. Click a branch to jump there. |
 | 7 | Most of the search was wasted | Three searches race on one map, with trees drawn at the same scale: plain backtracking (9,254 tries, 9,177 wasted), forward checking (77), and most-cornered-first forward checking (30). |
 | 8 | Kempe's trick | At greedy's dead end, pick a neighbor and a second color. Its Kempe chain lights up. Swap it, and see whether a color is freed and why. |
-| 9 | Peel the map | Remove the region with the fewest neighbors, again and again, then rebuild. This is the idea behind the six- and five-color proofs. |
-| 10 | Playground | Seven methods on eight maps, with orders, the search tree, and step explanations. |
+| 9 | Playground | Seven methods on eight maps, with orders, the search tree, and step explanations. |
 
 Below the sections, **About this page** sums up what the course presentation asks for:
 audience, message, why a picture helps, the look, the workflow, where it stalled, what is
@@ -96,7 +95,7 @@ src/maps-data.js    the generated maps (arcs, regions, recorded neighbors)
 src/view-map.js     MapView: SVG map with stripes, pulses, arrows, chains, map-to-graph morph
 src/view-tree.js    TreeView: canvas search tree, with wasted branches in red
 src/player.js       step player with a timeline strip of the whole run
-src/page.js         the ten sections, wired from the pieces above
+src/page.js         the nine sections, wired from the pieces above
 src/style.css       styles (light and dark)
 src/index.html      page text and template
 build.js            inlines everything into dist/index.html

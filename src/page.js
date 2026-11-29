@@ -745,57 +745,7 @@
   })();
 
   // ===========================================================================
-  // 9. Peeling.
-  // ===========================================================================
-  (function peel() {
-    const b = get('continent');
-    const g = b.graph;
-    const trace = Core.smallestLastTrace(g);
-    const view = new MapView($('f9-map'), b, { labels: 'auto' });
-    const stack = $('f9-stack');
-    const readout = $('f9-readout');
-    const peels = trace.steps.filter((s) => s.kind === 'peel');
-    stack.replaceChildren(
-      h('div', { class: 'stack-head' }, h('span', null, 'Removed, in order'), h('span', null, 'neighbors left')),
-      ...peels.map((s) =>
-        h('div', { class: 'stack-row', 'data-v': s.v }, h('span', { class: 'chip' }, g.ids[s.v]), h('span', { class: 'bar' }, ...[1, 2, 3, 4, 5].map((k) => h('i', { class: k <= s.degree ? 'on' : '' }))), h('b', null, String(s.degree)))
-      )
-    );
-    view.setMorph(0.3);
-    new Player({
-      host: $('f9-player'),
-      length: trace.steps.length,
-      speed: 'normal',
-      onStep: (k, prev) => {
-        const s = trace.steps[k];
-        showStep(view, trace, k, prev, g, {});
-        const peeled = s.peeled || new Uint8Array(g.n);
-        view.edges.forEach((e) => e.el.classList.toggle('gone', !!(peeled[e.i] || peeled[e.j])));
-        if (s.kind === 'peel') view.setBadges([{ i: s.v, text: `${s.degree} left` }]);
-        stack.querySelectorAll('.stack-row').forEach((row) => {
-          const v = +row.dataset.v;
-          const removed = peeled[v] || s.colors[v];
-          row.classList.toggle('in', !!removed || k >= peels.length + 1);
-          row.classList.toggle('cur', v === s.v);
-          row.querySelector('.chip').className = 'chip' + (s.colors[v] ? ` c${s.colors[v]} filled` : '');
-        });
-        // Keep the current row in view inside the list, without scrolling the page.
-        const cur = stack.querySelector('.stack-row.cur');
-        if (cur) {
-          const top = cur.offsetTop - stack.offsetTop;
-          if (top < stack.scrollTop + 30 || top > stack.scrollTop + stack.clientHeight - 30) stack.scrollTop = top - stack.clientHeight / 2;
-        }
-        let html = describe('peeling', trace, k, g);
-        if (s.kind === 'assign') html = `<h4>${nm(g, s.v)} comes back</h4>${slots(g, trace.steps[k - 1].colors, s.v, { chosen: s.color })}<p>${plural(g.neighbors[s.v].filter((u) => trace.steps[k - 1].colors[u]).length, 'colored neighbor')}.</p>`;
-        if (s.kind === 'peel' && k === peels.length) html += `<p>Now put them back.</p>`;
-        readout.innerHTML = html;
-      },
-      tick: (k) => tickOf(trace.steps[k]),
-    });
-  })();
-
-  // ===========================================================================
-  // 10. Playground.
+  // 9. Playground.
   // ===========================================================================
   (function lab() {
     const ALGOS = [

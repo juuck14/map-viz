@@ -246,6 +246,7 @@ mode and at 390 px, and runs all 7 methods on all 8 maps, with no page errors.
    4-minute slot including questions.
 3. "Put the things I must say in the talk at the bottom of the site. Also, I think there
    is still too much text."
+4. "Remove section 9. From the notices, write down what I should say and do in the demo."
 
 **What changed.**
 
@@ -256,6 +257,8 @@ mode and at 390 px, and runs all 7 methods on all 8 maps, with no page errors.
   look, workflow, where it stalled, the hardest part, what is checked, and AI use (tool,
   what the AI did, what the author did, dates of the sessions).
 - The model, its version and the number of conversations are left as marked blanks.
+- **Section 9 (peeling) removed** at the author's request. The page now has nine
+  sections. Peeling is still one of the methods in the playground.
 
 **Notes.** The raw notice and the lecture PDF are still in `main`'s git history.
 

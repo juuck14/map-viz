@@ -395,16 +395,6 @@ main { padding-bottom: 40px; }
 .trio-bar { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
 .trio-clock { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
-/* Peeling stack */
-.peel-stack { max-height: 300px; overflow: auto; position: relative; background: var(--surface-2); border-radius: 12px; padding: 8px 10px; }
-.stack-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); margin-bottom: 4px; position: sticky; top: -8px; background: var(--surface-2); padding: 4px 0; z-index: 1; }
-.stack-row { display: grid; grid-template-columns: 34px 1fr 18px; gap: 8px; align-items: center; padding: 2px 0; opacity: 0.3; }
-.stack-row.in { opacity: 1; }
-.stack-row.cur { background: var(--surface); border-radius: 6px; }
-.stack-row .bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; position: relative; }
-.stack-row .bar i { height: 10px; background: var(--surface-3); border-radius: 2px; }
-.stack-row .bar i.on { background: var(--ink-2); }
-.stack-row b { font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
 
 /* Playground */
 .fig-lab { display: block; }
@@ -677,32 +667,9 @@ mark.todo { background: transparent; color: var(--alarm); border: 1.5px dashed v
 </section>
 
 <!-- 9 ------------------------------------------------------------------- -->
-<section class="chapter" id="peel">
-  <div class="prose">
-    <p class="num">9</p>
-    <h2>Why a coloring always exists: peel the map</h2>
-    <p>
-      Every map has a region with at most <b>five</b> neighbors (Euler). Peel it off, repeat,
-      then put the regions back in reverse. Each returns next to at most five colors, so
-      <b>six</b> always suffice.
-    </p>
-  </div>
-  <figure class="fig">
-    <div class="fig-main">
-      <div class="fig-map" id="f9-map"></div>
-      <div id="f9-player"></div>
-    </div>
-    <aside class="fig-side">
-      <div class="peel-stack" id="f9-stack"></div>
-      <div class="readout" id="f9-readout"></div>
-    </aside>
-  </figure>
-</section>
-
-<!-- 10 ------------------------------------------------------------------ -->
 <section class="chapter" id="lab">
   <div class="prose">
-    <p class="num">10</p>
+    <p class="num">9</p>
     <h2>Playground</h2>
     <p>Any map, any method.</p>
   </div>
@@ -3458,57 +3425,7 @@ mark.todo { background: transparent; color: var(--alarm); border: 1.5px dashed v
   })();
 
   // ===========================================================================
-  // 9. Peeling.
-  // ===========================================================================
-  (function peel() {
-    const b = get('continent');
-    const g = b.graph;
-    const trace = Core.smallestLastTrace(g);
-    const view = new MapView($('f9-map'), b, { labels: 'auto' });
-    const stack = $('f9-stack');
-    const readout = $('f9-readout');
-    const peels = trace.steps.filter((s) => s.kind === 'peel');
-    stack.replaceChildren(
-      h('div', { class: 'stack-head' }, h('span', null, 'Removed, in order'), h('span', null, 'neighbors left')),
-      ...peels.map((s) =>
-        h('div', { class: 'stack-row', 'data-v': s.v }, h('span', { class: 'chip' }, g.ids[s.v]), h('span', { class: 'bar' }, ...[1, 2, 3, 4, 5].map((k) => h('i', { class: k <= s.degree ? 'on' : '' }))), h('b', null, String(s.degree)))
-      )
-    );
-    view.setMorph(0.3);
-    new Player({
-      host: $('f9-player'),
-      length: trace.steps.length,
-      speed: 'normal',
-      onStep: (k, prev) => {
-        const s = trace.steps[k];
-        showStep(view, trace, k, prev, g, {});
-        const peeled = s.peeled || new Uint8Array(g.n);
-        view.edges.forEach((e) => e.el.classList.toggle('gone', !!(peeled[e.i] || peeled[e.j])));
-        if (s.kind === 'peel') view.setBadges([{ i: s.v, text: `${s.degree} left` }]);
-        stack.querySelectorAll('.stack-row').forEach((row) => {
-          const v = +row.dataset.v;
-          const removed = peeled[v] || s.colors[v];
-          row.classList.toggle('in', !!removed || k >= peels.length + 1);
-          row.classList.toggle('cur', v === s.v);
-          row.querySelector('.chip').className = 'chip' + (s.colors[v] ? ` c${s.colors[v]} filled` : '');
-        });
-        // Keep the current row in view inside the list, without scrolling the page.
-        const cur = stack.querySelector('.stack-row.cur');
-        if (cur) {
-          const top = cur.offsetTop - stack.offsetTop;
-          if (top < stack.scrollTop + 30 || top > stack.scrollTop + stack.clientHeight - 30) stack.scrollTop = top - stack.clientHeight / 2;
-        }
-        let html = describe('peeling', trace, k, g);
-        if (s.kind === 'assign') html = `<h4>${nm(g, s.v)} comes back</h4>${slots(g, trace.steps[k - 1].colors, s.v, { chosen: s.color })}<p>${plural(g.neighbors[s.v].filter((u) => trace.steps[k - 1].colors[u]).length, 'colored neighbor')}.</p>`;
-        if (s.kind === 'peel' && k === peels.length) html += `<p>Now put them back.</p>`;
-        readout.innerHTML = html;
-      },
-      tick: (k) => tickOf(trace.steps[k]),
-    });
-  })();
-
-  // ===========================================================================
-  // 10. Playground.
+  // 9. Playground.
   // ===========================================================================
   (function lab() {
     const ALGOS = [
