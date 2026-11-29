@@ -10,7 +10,7 @@ It is one file with no dependencies and no network access.
 Every push to `main` rebuilds the page, runs the tests, and publishes it to GitHub Pages
 (`.github/workflows/pages.yml`). If the tests fail, nothing is published.
 
-Proposal and course material: [`ref/`](ref/).
+Proposal and course material: [`ref/`](ref/). Course notices and assignment briefs, anonymized: [`ref/notice/`](ref/notice/).
 
 ## The idea
 
