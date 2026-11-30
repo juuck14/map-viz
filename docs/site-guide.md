@@ -4,7 +4,7 @@
 
 - 사이트: <https://juuck14.github.io/map-viz/>
 - 오프라인: `dist/index.html` 파일 하나만 열어도 똑같이 동작 (인터넷 불필요)
-- 구성: 맨 위(hero) → 9개 절 → 맨 아래 About
+- 구성: 맨 위(hero) → 8개 절 → 맨 아래 About
 - 라이트/다크 모드는 컴퓨터 설정을 따라간다. 폰 화면에서도 동작한다.
 
 ### 공지 기준 발표 조건 (참고)
@@ -30,9 +30,8 @@
 | 화살표 | 죽은 지역으로 향함. 출발점은 그 색을 막은 이웃, 화살표 색은 그 이웃의 색 |
 | step 배지 | 막은 이웃이 몇 단계에서 칠해졌는지 (§4) |
 | 굵은 검은 테두리 | 지금 칠하는 지역 |
-| 검은 점선 테두리 | 다음에 칠할 지역 (§4, §5), 또는 클릭할 수 있는 후보 (§8) |
+| 검은 점선 테두리 | 다음에 칠할 지역 (§4, §5) |
 | 회색 점선 테두리 | 되돌리는(undo) 지역 |
-| 보라색 | Kempe 체인 (§8) |
 | ⊙ 표시 | 두 지역이 점 하나에서만 맞닿음: 이웃이 아님 |
 | 빨간 경계선 | 충돌: 이웃끼리 같은 색 |
 | 색 번호 | 1 파랑, 2 노랑, 3 분홍, 4 초록 |
@@ -43,7 +42,7 @@
 
 ## 2. 공통 조작
 
-**재생기** (§4, §5, §6, §9 Playground)
+**재생기** (§4, §5, §6, §8 Playground)
 - 버튼: ⏮ 처음 / ◀ 한 단계 뒤 / ▶ 재생·일시정지 (끝나면 다시 재생 아이콘) / ▶ 한 단계 앞 / ⏭ 끝
 - 속도: Slow 1.3초, Normal 0.7초, Fast 0.16초, Very fast 즉시 (단계당)
 - 키보드: 재생기를 클릭해 둔 상태에서 ← / → / 스페이스
@@ -180,34 +179,7 @@
   - forward checking: 색을 칠할 때마다 아직 안 칠한 모든 지역의 남은 색을 갱신하고, 어떤 지역이 0개가 되면 즉시 되돌린다.
   - most cornered first(MRV): 남은 색이 가장 적은 지역부터 칠한다.
 
-### §8 Kempe's trick: repair instead of undo
-
-- **문구:** greedy가 다시 L에서 막혔다. 되돌리는 대신 Kempe 체인(Kempe, 1879) 안에서 두 색을 맞바꾼다. L의 이웃을 클릭하고, 두 번째 색을 고른다.
-- **지도:** Greedy trap. 알파벳 순 greedy가 막힌 상태에서 그래프 쪽으로 30% 변형되어 있다.
-- **조작:**
-  1. L의 이웃 F(분홍), G(초록), I(파랑), J(노랑), K(파랑)가 점선 테두리로 표시된다. 그중 하나를 클릭한다.
-  2. "Swap ○ with" 버튼 3개 중 하나를 고르면 체인이 보라색으로 표시되고, 오른쪽에 "Chain: …"과 Works/Fails 판정이 나온다.
-  3. **Swap**을 누르면 체인 안에서 색이 물결처럼 바뀐다. 성공이면 L이 색을 받고 반짝인다.
-  4. **Start over**로 처음으로 돌아간다.
-- **14가지 조합 중 성공하는 3가지:**
-
-  | 이웃 | 바꾸는 두 색 | 체인 | 결과 |
-  |---|---|---|---|
-  | F | 분홍 ↔ 파랑 | A, E, F | L이 분홍을 받음 |
-  | G | 초록 ↔ 노랑 | B, G, H | L이 초록을 받음 |
-  | J | 노랑 ↔ 초록 | J 하나 | L이 노랑을 받음 |
-
-- **실패하는 경우 두 종류:**
-  - "the chain loops back to L through X": 체인이 L의 다른 이웃을 통해 돌아온다. 예: F 분홍↔노랑은 J를 거쳐 돌아온다.
-  - "X is ○ too, outside the chain": 같은 색인 다른 이웃이 체인 밖에 있다. 예: I 파랑↔분홍이면 K가 파랑으로 남는다.
-- **실패 후:** 성공하지 못한 채 Swap을 누르면 "Nothing freed for L. Try another chain."
-- **아래 문구:** Kempe는 이걸 4색 정리의 증명이라고 발표했다. Heawood(1890)가 실패하는 지도를 찾았고, 증명은 1976년에 컴퓨터로 나왔다.
-- **수학:**
-  - 두 색만으로 이어진 덩어리 안에서 색을 맞바꿔도 새 충돌은 생기지 않는다. 덩어리 밖에서 닿는 지역은 그 두 색이 아니기 때문이다.
-  - Kempe의 논증은 5색 정리를 증명하기에는 충분하다.
-  - 4색 정리는 Appel–Haken(1976)이 1,936가지 경우를 컴퓨터로 확인해서 증명했다.
-
-### §9 Playground
+### §8 Playground
 
 - **문구:** "Any map, any method."
 - **기본 설정:** Patchwork, Forward checking, Left to right
@@ -217,15 +189,15 @@
   |---|---|---|
   | Four corners | 7 | 네 지역이 한 점에서 만남. 점 접촉은 이웃이 아님 |
   | Five around one | 6 | 가운데를 홀수 고리가 둘러쌈: 4색이 필요 |
-  | Greedy trap | 12 | 알파벳 순 greedy가 막힘. 백트래킹과 Kempe 체인으로 해결 |
+  | Greedy trap | 12 | 알파벳 순 greedy가 막힘. 백트래킹으로 해결 |
   | Continent | 32 | 일부 순서에서 greedy가 막힘 |
   | Archipelago | 29 | 섬 여러 개. 섬 하나가 통째로 한 지역인 경우도 있음 |
   | Ragged coast | 30 | 길고 가는 해안 지역과 붐비는 가운데 |
   | Isthmus | 40 | 두 땅이 한 지역으로만 이어짐 |
   | Patchwork | 62 | 작은 지역 62개. 순서에 따라 일반 백트래킹이 단계 한도를 넘음 |
 
-- **방법 7개와 옵션:**
-  - **Greedy, Backtracking, Kempe chains:** Order 선택. Random을 고르면 Shuffle 버튼이 생긴다.
+- **방법 6개와 옵션:**
+  - **Greedy, Backtracking:** Order 선택. Random을 고르면 Shuffle 버튼이 생긴다.
   - **Forward checking:** Order 선택과 "Most cornered first" 체크박스. 켜면 순서 선택이 사라진다.
   - **DSATUR, Peeling:** 옵션 없음
   - **Local search:** "New random start" 버튼
@@ -234,21 +206,20 @@
   - 단계 설명
   - Backtracking과 Forward checking에는 탐색 나무가 함께 나온다.
 - **방법별 화면:**
-  - **Kempe chains:** greedy로 칠하다 막히면 Kempe 체인을 찾아 색을 바꾸고 계속한다. 체인이 보라색으로 표시된다.
   - **Peeling:** 남은 이웃이 가장 적은 지역을 하나씩 떼어낸다. 떼어낸 지역은 흐려지고 "N left" 배지가 붙는다. 다 떼어낸 뒤 거꾸로 다시 붙이며 칠한다. 그래프 쪽으로 30% 변형되어 있다.
   - **Local search (min-conflicts):** 모든 지역에 무작위 색을 칠하고 시작한다. 충돌을 가장 줄이는 색으로 하나씩 바꾸고, 줄일 방법이 없으면 무작위로 바꾼다. 4,000단계가 한도다.
 - **Left to right 순서일 때 결과:**
 
-  | 지도 | Greedy | DSATUR | Backtracking 시도/헛수고 | Forward checking 시도 | + most cornered | Kempe swaps | Peeling 색 수 | Local search 단계 |
-  |---|---|---|---|---|---|---|---|---|
-  | Four corners | Done | Done | 7 / 0 | 7 | 7 | 0 | 3 | 4 |
-  | Five around one | Done | Done | 6 / 0 | 6 | 6 | 0 | 4 | 4 |
-  | Greedy trap | Done | Done | 12 / 0 | 12 | 12 | 0 | 4 | 13 |
-  | Continent | Stuck | Done | 110 / 67 | 43 | 32 | 1 | 4 | 30 |
-  | Archipelago | Done | Done | 29 / 0 | 29 | 29 | 0 | 4 | 10 |
-  | Ragged coast | Stuck | Done | 40 / 6 | 34 | 30 | 1 | 4 | 46 |
-  | Isthmus | Stuck | Done | 60 / 18 | 42 | 40 | 2 | 4 | 34 |
-  | Patchwork | Stuck | Done | 172 / 81 | 91 | 62 | 2 | 4 | 114 |
+  | 지도 | Greedy | DSATUR | Backtracking 시도/헛수고 | Forward checking 시도 | + most cornered | Peeling 색 수 | Local search 단계 |
+  |---|---|---|---|---|---|---|---|
+  | Four corners | Done | Done | 7 / 0 | 7 | 7 | 3 | 4 |
+  | Five around one | Done | Done | 6 / 0 | 6 | 6 | 4 | 4 |
+  | Greedy trap | Done | Done | 12 / 0 | 12 | 12 | 4 | 13 |
+  | Continent | Stuck | Done | 110 / 67 | 43 | 32 | 4 | 30 |
+  | Archipelago | Done | Done | 29 / 0 | 29 | 29 | 4 | 10 |
+  | Ragged coast | Stuck | Done | 40 / 6 | 34 | 30 | 4 | 46 |
+  | Isthmus | Stuck | Done | 60 / 18 | 42 | 40 | 4 | 34 |
+  | Patchwork | Stuck | Done | 172 / 81 | 91 | 62 | 4 | 114 |
 
   - "+ most cornered"는 지도 8개 모두에서 시도 수가 지역 수와 같다. 한 번도 되돌아가지 않는다는 뜻이다.
   - Patchwork + Most neighbors first + Backtracking은 20,000단계 한도에서 "Gave up"(시도 13,345번)이 나온다. 같은 순서로 Forward checking은 432번 만에 끝난다.
@@ -274,7 +245,7 @@
 
 날짜별 작업:
 - 10/28: 제안서로 계획, 첫 데모
-- 10/29: 지도 생성, 알고리즘 7개
+- 10/29: 지도 생성, 알고리즘 7개 (이후 Kempe 삭제로 6개)
 - 11/14: 한 가지 시각 언어의 이야기로 재구성
 - 11/17: GitHub Pages 공개
 - 11/29: 글 줄이기, About 추가
@@ -306,7 +277,6 @@
   - 충돌이 없다.
   - 비어 있는 색 목록이 맞다.
   - "막힘"이 진짜 막힘이다.
-  - Kempe 체인이 닫힌 두 색 덩어리이고, 바꾸면 약속한 색이 풀린다.
   - forward checking의 남은 색 목록이 정확하다.
 - 각 알고리즘의 선택 규칙: DSATUR, most cornered first, peeling, 오일러 상한 5
 - 페이지 주장:
@@ -315,7 +285,6 @@
   - L은 죽고 두 단계 뒤에 막힌다.
   - Continent에서 greedy는 실패하고 DSATUR는 성공한다.
   - §7 헛수고는 95% 이상이다.
-  - §8 체인의 성공과 실패 이유
 - 손으로 추적한 작은 예제와 단계별 비교
 - 브라우저 스모크 테스트: 라이트, 다크, 폰 화면에서 모든 그림을 조작하고, Playground의 모든 방법을 모든 지도에서 돌려 오류가 없는지 확인한다.
 
@@ -329,9 +298,9 @@
 - **DSATUR는 항상 성공하나:** 보장 없음. 이 페이지 지도 8개에서는 모두 성공. 그래서 백트래킹이 필요하다.
 - **빨간 가지는 어떻게 정하나:** 그 가지를 칠한 직후 아직 안 칠한 지역 중 남은 색이 0인 게 있으면, 그 아래는 전부 실패다.
 - **왜 forward checking 나무가 빨간 가지만 뺀 것과 같나:** 색을 더 칠하면 선택지는 줄기만 하니까, 한 번 죽은 지역은 그 아래에서 계속 죽어 있다. forward checking은 칠할 때마다 모든 지역을 보니까 처음 누군가 죽는 바로 그 가지에서 되돌아간다. 그 가지가 빨간 부분의 시작이다.
-- **forward checking도 되돌아가던데:** 맞다. 죽는 순간 되돌아가서 헛수고가 0일 뿐이다 (§7, §9 참고).
+- **forward checking도 되돌아가던데:** 맞다. 죽는 순간 되돌아가서 헛수고가 0일 뿐이다 (§7, §8 참고).
 - **AI가 틀린 적은** (AI 로그 기준):
-  - Kempe 체인 코드가 실제 지도에서 한 번도 실행되지 않았다. 측정해서 발견하고 설계를 바꿨다.
+  - Kempe 체인 코드가 실제 지도에서 한 번도 실행되지 않았다. 측정해서 발견하고 설계를 바꿨다. (이 방법은 나중에 페이지에서 뺐다.)
   - forward checking이 한 번도 되돌아가지 않아 차이가 안 보였다. 같은 순서로 비교하게 바꿨다.
   - 첫 색 조합이 색각 검사에서 떨어졌다.
   - 그래프 선이 지도 밖으로 튀어나왔다.
@@ -352,5 +321,4 @@
 | §5 Continent | Greedy는 16단계에 Q 죽음, 17단계에 막힘. DSATUR는 33단계, 4색 |
 | §6 Continent, Left to right | 150단계, 시도 110, 되돌아감 39, 헛수고 67 |
 | §7 Ragged coast | 9,254 (헛수고 9,177) → 77 (0) → 30 (0) |
-| §8 성공 조합 | F 분홍↔파랑, G 초록↔노랑, J 노랑↔초록 (14가지 중 3가지) |
 | 재생 시간 | §4 Normal 약 8초, §5 Normal 약 24초, §6 Fast 약 24초, §7 약 14초 |
