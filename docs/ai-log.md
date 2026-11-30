@@ -267,6 +267,7 @@ mode and at 390 px, and runs all 7 methods on all 8 maps, with no page errors.
 
 **Still to do by a human.**
 
-- [ ] Fill in the two blanks (`<mark class="todo">`) in `src/index.html`: model and
-      version, and the number of conversations. Then run `npm run build`.
+- [ ] Fill in the model and version blank (`<mark class="todo">`) in `src/index.html`,
+      then run `npm run build`. The number of messages is filled in: 25 typed messages in
+      three sessions (6, 5 and 14), counted on Nov 30.
 - [ ] Check that the "I did" and "Checked" lines say what you want to say.
