@@ -375,10 +375,6 @@
           : `<h4>Back to ${nm(g, s.v)}</h4><p>Try its next color.</p>`;
       case 'wipeout':
         return `<div class="callout bad"><h4>${nm(g, s.u)} ran out</h4><p>Caught now, not later.</p></div>`;
-      case 'chain':
-        return `<div class="callout chain"><h4>Kempe chain for ${nm(g, s.v)}</h4>${slots(g, s.colors, s.v)}<p>Swap ${sw(s.a)}↔${sw(s.b)} in ${nms(g, s.chain)}.</p></div>`;
-      case 'swap':
-        return `<h4>Swapped ${sw(s.a)}↔${sw(s.b)}</h4><p>${nm(g, s.v)} now has ${swn(s.a)} free.</p>`;
       case 'peel':
         return `<h4>Remove ${nm(g, s.v)}</h4><p>${plural(s.degree, 'neighbor')} left, the fewest.</p>`;
       case 'move':
@@ -642,110 +638,7 @@
   })();
 
   // ===========================================================================
-  // 8. Kempe chains, by hand.
-  // ===========================================================================
-  (function kempe() {
-    const b = get('trap');
-    const g = b.graph;
-    const stuck = Core.greedyTrace(g, Core.ORDERS.alphabetical.make(b.map, g)).steps.at(-1);
-    const target = stuck.v;
-    let colors;
-    let pick = -1;
-    let partner = 0;
-    let done = false;
-    const tools = $('f8-tools');
-    const readout = $('f8-readout');
-    const view = new MapView($('f8-map'), b, {
-      labels: 'all',
-      onRegion: (i) => {
-        if (done || !g.neighbors[target].includes(i)) return;
-        pick = i;
-        partner = 0;
-        render();
-      },
-    });
-    view.setMorph(0.3);
-
-    function reset() {
-      colors = Uint8Array.from(stuck.colors);
-      pick = -1;
-      partner = 0;
-      done = false;
-      render();
-    }
-
-    function chainInfo() {
-      const a = colors[pick];
-      const chain = Core.kempeChain(g, colors, pick, a, partner);
-      const inChain = new Set(chain);
-      const nbs = g.neighbors[target];
-      const reachB = nbs.filter((u) => colors[u] === partner && inChain.has(u));
-      const otherA = nbs.filter((u) => colors[u] === a && !inChain.has(u));
-      return { a, chain, ok: !reachB.length && !otherA.length, reachB, otherA };
-    }
-
-    function render() {
-      view.paint(colors);
-      view.showClashes(true);
-      const marks = { [target]: colors[target] ? 'active' : 'dead-mark' };
-      if (!done) for (const u of g.neighbors[target]) marks[u] = u === pick ? 'active' : 'cand';
-      tools.replaceChildren();
-      let html = `<h4>Colors around ${nm(g, target)}</h4>${slots(g, colors, target, { chosen: colors[target] })}`;
-      if (done) {
-        view.showChain([]);
-        html += colors[target]
-          ? `<div class="callout good"><p>${nm(g, target)} takes ${swn(colors[target])}. Nothing undone.</p></div>`
-          : `<div class="callout bad"><p>Nothing freed for ${nm(g, target)}. Try another chain.</p></div>`;
-        tools.append(h('button', { type: 'button', class: 'btn', onclick: reset }, 'Start over'));
-      } else if (pick < 0) {
-        view.showChain([]);
-        html += `<p class="muted">Click an outlined neighbor of ${nm(g, target)}.</p>`;
-      } else {
-        const a = colors[pick];
-        tools.append(h('span', { class: 'tools-label' }, `Swap ${NAMES[a]} with`));
-        for (let c = 1; c <= 4; c++) {
-          if (c === a) continue;
-          const btn = h('button', { type: 'button', class: 'btn pair' + (partner === c ? ' on' : '') });
-          btn.innerHTML = `${sw(a)}↔${sw(c)}`;
-          btn.addEventListener('click', () => {
-            partner = c;
-            render();
-          });
-          tools.append(btn);
-        }
-        if (partner) {
-          const info = chainInfo();
-          view.showChain(info.chain);
-          for (const v of info.chain) if (!marks[v] || marks[v] === 'cand') marks[v] = 'chain';
-          html += `<p>Chain: ${nms(g, info.chain)}.</p>`;
-          if (info.ok) html += `<div class="callout good"><p>Works: after the swap, no neighbor of ${nm(g, target)} is ${sw(a)}.</p></div>`;
-          else if (info.reachB.length)
-            html += `<div class="callout bad"><p>Fails: the chain loops back to ${nm(g, target)} through ${nms(g, info.reachB)}.</p></div>`;
-          else html += `<div class="callout bad"><p>Fails: ${nms(g, info.otherA)} ${info.otherA.length === 1 ? 'is' : 'are'} ${sw(a)} too, outside the chain.</p></div>`;
-          const go = h('button', { type: 'button', class: 'btn btn-main' }, 'Swap');
-          go.addEventListener('click', () => {
-            const { chain } = info;
-            done = true;
-            tools.replaceChildren();
-            view.ripple(chain, a, partner, pick, () => {
-              colors = Uint8Array.from(view.colors);
-              const free = Core.colorOptions(g, colors, target, 0).available;
-              if (free.length) colors[target] = free[0];
-              render();
-              if (free.length) view.flash(target, 'hit');
-            });
-          });
-          tools.append(go);
-        } else html += `<p class="muted">Pick a second color.</p>`;
-      }
-      view.setMarks(marks);
-      readout.innerHTML = html;
-    }
-    reset();
-  })();
-
-  // ===========================================================================
-  // 9. Playground.
+  // 8. Playground.
   // ===========================================================================
   (function lab() {
     const ALGOS = [
@@ -753,7 +646,6 @@
       { key: 'dsatur', label: 'DSATUR' },
       { key: 'backtrack', label: 'Backtracking', order: true, tree: true },
       { key: 'forward', label: 'Forward checking', order: true, tree: true, mrv: true },
-      { key: 'kempe', label: 'Kempe chains', order: true },
       { key: 'peeling', label: 'Peeling' },
       { key: 'local', label: 'Local search' },
     ];
@@ -794,13 +686,12 @@
         dsatur: () => Core.dsaturTrace(g),
         backtrack: () => Core.backtrackTrace(g, order),
         forward: () => Core.forwardCheckTrace(g, st.mrv ? null : order),
-        kempe: () => Core.kempeTrace(g, order),
         peeling: () => Core.smallestLastTrace(g),
         local: () => Core.minConflictsTrace(g, st.seed),
       }[st.algo]();
       dead = deadPerStep(g, trace);
       view.opts.stripes = st.algo !== 'local';
-      view.setMorph(st.algo === 'kempe' || st.algo === 'peeling' ? 0.3 : 0);
+      view.setMorph(st.algo === 'peeling' ? 0.3 : 0);
       treeBox.hidden = !A.tree;
       if (A.tree) {
         if (!tree)
@@ -851,7 +742,7 @@
       const local = trace.algorithm === 'local';
       let next = -1;
       const nx = trace.steps[k + 1];
-      if (nx && nx.kind === 'assign' && ['greedy', 'dsatur', 'kempe'].includes(trace.algorithm)) next = nx.v;
+      if (nx && nx.kind === 'assign' && ['greedy', 'dsatur'].includes(trace.algorithm)) next = nx.v;
       showStep(view, trace, k, prev, g, { dead: local ? null : dead, next });
       if (st.algo === 'peeling') {
         const peeled = s.peeled || new Uint8Array(g.n);

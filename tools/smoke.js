@@ -84,15 +84,7 @@ const pageUrl = 'file://' + path.join(__dirname, '..', 'dist', 'index.html');
     expect((await page.locator('.trio-stat .ok').count()) === 3, 'section 7: all three searches finish');
     await shoot('#lookahead', 's7-trio');
 
-    // 8: a working swap.
-    await region('f8-map', 9).click({ force: true });
-    await page.locator('#f8-tools .pair').nth(2).click();
-    await page.locator('#f8-tools .btn-main').click();
-    await page.waitForTimeout(1500);
-    expect(/takes/.test(await text('#f8-readout')), 'section 8: L gets a color after the swap');
-    await shoot('#kempe', 's8-swapped');
-
-    // 9: every method on every map (desktop light only; it is slow).
+    // 8: every method on every map (desktop light only; it is slow).
     if (tag === 'light-1360') {
       const maps = await page.locator('#lab-maps .tab').count();
       const algos = await page.locator('#lab-algos .tab').count();

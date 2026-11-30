@@ -28,7 +28,7 @@ visible on the map before any text explains them.
 
 ## What it shows
 
-The page is a story in nine sections. Each has one figure for one mechanism.
+The page is a story in eight sections. Each has one figure for one mechanism.
 
 | § | Section | What the figure shows |
 |---|---|---|
@@ -39,8 +39,7 @@ The page is a story in nine sections. Each has one figure for one mechanism.
 | 5 | Most cornered first | Greedy and DSATUR side by side on the same 32-region map. Greedy dies; DSATUR finishes. |
 | 6 | Backtracking | The map and a growing search tree, in sync. Branches grown while some region was already dead are red. Click a branch to jump there. |
 | 7 | Most of the search was wasted | Three searches race on one map, with trees drawn at the same scale: plain backtracking (9,254 tries, 9,177 wasted), forward checking (77), and most-cornered-first forward checking (30). |
-| 8 | Kempe's trick | At greedy's dead end, pick a neighbor and a second color. Its Kempe chain lights up. Swap it, and see whether a color is freed and why. |
-| 9 | Playground | Seven methods on eight maps, with orders, the search tree, and step explanations. |
+| 8 | Playground | Six methods on eight maps, with orders, the search tree, and step explanations. |
 
 Below the sections, **About this page** sums up what the course presentation asks for:
 audience, message, why a picture helps, the look, the workflow, where it stalled, what is
@@ -57,7 +56,7 @@ Eight generated maps, from 6 to 62 regions:
 |---|---|
 | Four corners | Four regions meet at a single point; touching at a point does not make regions neighbors. |
 | Five around one | An odd ring around a center: four colors are necessary. |
-| Greedy trap | Alphabetical greedy gets stuck; backtracking and Kempe chains repair it. |
+| Greedy trap | Alphabetical greedy gets stuck; backtracking repairs it. |
 | Continent | 32 regions. Some orders get greedy stuck, and an unlucky order costs backtracking hundreds of backtracks. |
 | Archipelago | Several islands, including a region that is an island of its own. |
 | Ragged coast | Long, thin coastal regions around a crowded middle. |
@@ -95,7 +94,7 @@ src/maps-data.js    the generated maps (arcs, regions, recorded neighbors)
 src/view-map.js     MapView: SVG map with stripes, pulses, arrows, chains, map-to-graph morph
 src/view-tree.js    TreeView: canvas search tree, with wasted branches in red
 src/player.js       step player with a timeline strip of the whole run
-src/page.js         the nine sections, wired from the pieces above
+src/page.js         the eight sections, wired from the pieces above
 src/style.css       styles (light and dark)
 src/index.html      page text and template
 build.js            inlines everything into dist/index.html
@@ -139,8 +138,7 @@ The tests cover:
   Forward checking's tree equals backtracking's tree minus the wasted branches, node for
   node, on 63 runs. Each section's example does what its text says: L dies two steps
   after it is doomed, greedy fails and DSATUR finishes on Continent, more than 95% of the
-  §7 backtracking run is wasted, and the Kempe chains in §8 succeed or fail for the
-  stated reasons.
+  §7 backtracking run is wasted.
 - **Build.** `dist/index.html` must match the sources.
 
 The smoke test drives every figure in light mode, dark mode and at phone width. It runs

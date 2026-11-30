@@ -259,6 +259,9 @@ mode and at 390 px, and runs all 7 methods on all 8 maps, with no page errors.
 - The model, its version and the number of conversations are left as marked blanks.
 - **Section 9 (peeling) removed** at the author's request. The page now has nine
   sections. Peeling is still one of the methods in the playground.
+- **Section 8 (Kempe's trick) and the Kempe method in the playground removed** at the
+  author's request. The page now has eight sections and six methods. The Kempe code in
+  `core.js` and its tests are still in the repository; the page no longer uses them.
 
 **Notes.** The raw notice and the lecture PDF are still in `main`'s git history.
 
