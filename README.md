@@ -102,6 +102,8 @@ tools/generate-maps.mjs   the map generator
 tools/smoke.js      headless-browser smoke test and screenshots
 test/               node:test suites
 docs/ai-log.md      log of AI use, errors found and fixes (for the report)
+docs/talk-script.md  what to do and say in the 4-minute demo, section by section
+docs/site-guide.md   what every part of the page shows and how it behaves
 ```
 
 ## Checking
