@@ -983,6 +983,38 @@ const MAPS = [
       'between the halves, so a choice made on one side reaches the other side only through it.',
   },
   {
+    // Same recipe as 'continent', fewer regions. DSATUR must get stuck here,
+    // one choice must doom it some steps before it notices, and another color
+    // at that choice must let DSATUR finish.
+    id: 'blindspot',
+    title: 'Blind spot',
+    W: 1000,
+    H: 680,
+    r: 14,
+    regions: 28,
+    sizeVariety: 0.35,
+    roughness: 0.9,
+    minCells: 10,
+    coastRoughness: 0.24,
+    borderRoughness: 0.14,
+    pointContacts: 1,
+    land: { shape: island(500, 340, 430, 290), fraction: 0.6, noise: 0.75, freq: 2.6, islands: false },
+    accept: (m, g) => {
+      const run = Core.dsaturTrace(g);
+      if (run.success) return false;
+      const fatal = run.steps.findIndex((s) => Core.canFinish(g, s.colors) === false);
+      const s = run.steps[fatal];
+      if (s.kind !== 'assign' || run.steps.length - 1 - fatal < 3) return false;
+      const other = s.available.find((c) => c !== s.color);
+      if (!other || !Core.dsaturTrace(g, { force: { pos: s.pos, color: other } }).success) return false;
+      const group = Core.trappedGroup(g, s.colors);
+      return group && group.length <= 4;
+    },
+    note: (m) =>
+      `${m.regions.length} regions. DSATUR gets stuck here: one early choice dooms it several steps ` +
+      'before any region runs out of colors.',
+  },
+  {
     id: 'patchwork',
     title: 'Patchwork',
     W: 1000,

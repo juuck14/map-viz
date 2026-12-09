@@ -440,7 +440,10 @@
     });
   }
 
-  function dsaturTrace(graph) {
+  // opts.force = { pos, color }: at that position take this color instead of
+  // the first free one (it must be free), to ask "what if?".
+  function dsaturTrace(graph, opts = {}) {
+    const force = opts.force || null;
     const colors = new Uint8Array(graph.n);
     const order = [];
     const steps = [{ kind: 'start', colors: colors.slice() }];
@@ -459,8 +462,11 @@
         steps.push({ kind: 'stuck', v, pos, blockers, score: sc[v], reason, colors: colors.slice() });
         return { algorithm: 'dsatur', order, steps, success: false };
       }
-      colors[v] = available[0];
-      steps.push({ kind: 'assign', v, pos, color: available[0], available, blockers, score: sc[v], reason, colors: colors.slice() });
+      const forced = force && force.pos === pos;
+      if (forced && !available.includes(force.color)) throw new Error('forced color is not free');
+      const color = forced ? force.color : available[0];
+      colors[v] = color;
+      steps.push({ kind: 'assign', v, pos, color, available, blockers, score: sc[v], reason, forced: forced || undefined, colors: colors.slice() });
     }
     steps.push({ kind: 'done', colors: colors.slice(), used: countColors(colors) });
     return { algorithm: 'dsatur', order, steps, success: true };
@@ -632,12 +638,18 @@
   // In any map some region has at most 5 neighbors (a consequence of Euler's
   // formula), so each removed region has at most 5 neighbors left at that
   // moment. Then regions come back in reverse order and are colored greedily.
-  function peel(graph, steps, colors, peeled) {
+  //
+  // rule 'proof' instead removes the MOST connected region among those with at
+  // most 5 neighbors left: still a step the proof allows, and the hardest one.
+  function peel(graph, steps, colors, peeled, rule = 'fewest') {
     const left = graph.neighbors.map((l) => l.length);
     const order = [];
     for (let pos = 0; pos < graph.n; pos++) {
       let v = -1;
-      for (let u = 0; u < graph.n; u++) if (!peeled[u] && (v < 0 || left[u] < left[v])) v = u;
+      if (rule === 'proof') {
+        for (let u = 0; u < graph.n; u++) if (!peeled[u] && left[u] <= 5 && (v < 0 || left[u] > left[v])) v = u;
+        if (v < 0) throw new Error('no region with at most 5 neighbors left: not a map');
+      } else for (let u = 0; u < graph.n; u++) if (!peeled[u] && (v < 0 || left[u] < left[v])) v = u;
       const degree = left[v];
       peeled[v] = 1;
       for (const u of graph.neighbors[v]) if (!peeled[u]) left[u]--;
@@ -761,6 +773,209 @@
     return { algorithm: 'kempe', order, steps, success: true, swaps };
   }
 
+  // The proof's induction, run on a map: peel (rule 'proof'), then put the
+  // regions back in reverse order with four colors. A region that comes back
+  // next to all four colors gets room from a Kempe chain swap (or Kempe's
+  // two-swap trick). Kempe's argument is sound for up to 4 neighbors; for 5 it
+  // has a gap, so this run can in principle get stuck there.
+  function proofTrace(graph) {
+    const colors = new Uint8Array(graph.n);
+    const peeled = new Uint8Array(graph.n);
+    const steps = [{ kind: 'start', colors: colors.slice(), peeled: peeled.slice() }];
+    const order = peel(graph, steps, colors, peeled, 'proof');
+    const degrees = steps.filter((st) => st.kind === 'peel').map((st) => st.degree);
+    let swaps = 0;
+    for (let k = order.length - 1; k >= 0; k--) {
+      const v = order[k];
+      peeled[v] = 0;
+      let { available, blockers } = colorOptions(graph, colors, v, 0);
+      if (!available.length) {
+        const single = findKempeSwap(graph, colors, v);
+        const moves = single ? [single] : findDoubleSwap(graph, colors, v);
+        if (!moves) {
+          steps.push({ kind: 'stuck', v, pos: k, blockers, kempe: true, colors: colors.slice(), peeled: peeled.slice() });
+          return { algorithm: 'proof', order, degrees, steps, success: false, swaps };
+        }
+        moves.forEach((m, i) => {
+          steps.push({ kind: 'chain', v, pos: k, ...m, blockers, part: i + 1, of: moves.length, colors: colors.slice(), peeled: peeled.slice() });
+          applySwap(colors, m);
+          swaps++;
+          steps.push({ kind: 'swap', v, pos: k, ...m, part: i + 1, of: moves.length, colors: colors.slice(), peeled: peeled.slice() });
+        });
+        ({ available, blockers } = colorOptions(graph, colors, v, 0));
+      }
+      colors[v] = available[0];
+      steps.push({ kind: 'assign', v, pos: k, color: available[0], available, blockers, colors: colors.slice(), peeled: peeled.slice() });
+    }
+    steps.push({ kind: 'done', colors: colors.slice(), peeled: peeled.slice(), used: countColors(colors), swaps });
+    return { algorithm: 'proof', order, degrees, steps, success: true, swaps };
+  }
+
+  // Can this partial coloring still be completed with four colors? An exact
+  // search (forward checking, most constrained first). Returns true or false,
+  // or null if it gives up after `budget` tries.
+  function canFinish(graph, colors, budget = 1e6) {
+    const n = graph.n;
+    const c = Uint8Array.from(colors);
+    for (let v = 0; v < n; v++) for (const u of graph.neighbors[v]) if (c[v] && c[v] === c[u]) return false;
+    let tries = 0;
+    const options = (v) => {
+      let m = FULL;
+      for (const u of graph.neighbors[v]) if (c[u]) m &= ~bit(c[u]);
+      return m;
+    };
+    function rec() {
+      if (++tries > budget) throw rec;
+      let best = -1;
+      let bm = 0;
+      let bs = 9;
+      for (let v = 0; v < n; v++) {
+        if (c[v]) continue;
+        const m = options(v);
+        const s = popcount(m);
+        if (!s) return false;
+        if (s < bs) [best, bm, bs] = [v, m, s];
+      }
+      if (best < 0) return true;
+      for (let k = 1; k <= NUM_COLORS; k++) {
+        if (!(bm & bit(k))) continue;
+        c[best] = k;
+        if (rec()) return true;
+        c[best] = 0;
+      }
+      return false;
+    }
+    try {
+      return rec();
+    } catch (e) {
+      if (e === rec) return null;
+      throw e;
+    }
+  }
+
+  // When a partial coloring cannot be finished: a smallest group of uncolored
+  // regions that already cannot all be colored, whatever the rest does. Found
+  // by dropping regions one at a time while the group stays impossible, so it
+  // is minimal (no region can be left out), not necessarily the smallest.
+  function trappedGroup(graph, colors) {
+    const removed = new Uint8Array(graph.n);
+    const sub = () => ({
+      n: graph.n,
+      neighbors: graph.neighbors.map((l, v) => (removed[v] ? [] : l.filter((u) => !removed[u]))),
+    });
+    if (canFinish(graph, colors) !== false) return null;
+    for (let v = 0; v < graph.n; v++) {
+      if (colors[v]) continue;
+      removed[v] = 1;
+      if (canFinish(sub(), colors) !== false) removed[v] = 0;
+    }
+    const group = [];
+    for (let v = 0; v < graph.n; v++) if (!colors[v] && !removed[v]) group.push(v);
+    return group;
+  }
+
+  // The number of tries (search-tree nodes, dead ends included) that
+  // backtrackTrace or forwardCheckTrace would make, without recording the
+  // run, so large maps can be measured. Must agree with the traces exactly.
+  //   lookahead false: backtracking in `order`.
+  //   lookahead true:  forward checking in `order`, or most constrained first if order is null.
+  function searchCount(graph, order, { lookahead = false, cap = 1e6 } = {}) {
+    const n = graph.n;
+    const colors = new Uint8Array(n);
+    const tried = new Uint8Array(n);
+    let tries = 0;
+    if (!lookahead) {
+      let pos = 0;
+      for (;;) {
+        if (pos === n) return { tries, success: true, capped: false };
+        if (tries >= cap) return { tries, success: false, capped: true };
+        const v = order[pos];
+        let m = FULL & ~tried[v];
+        for (const u of graph.neighbors[v]) if (colors[u]) m &= ~bit(colors[u]);
+        tries++;
+        if (m) {
+          let c = 1;
+          while (!(m & bit(c))) c++;
+          colors[v] = c;
+          pos++;
+          continue;
+        }
+        tried[v] = 0;
+        if (pos === 0) return { tries, success: false, capped: false };
+        pos--;
+        const u = order[pos];
+        tried[u] |= bit(colors[u]);
+        colors[u] = 0;
+      }
+    }
+    const domains = new Uint8Array(n).fill(FULL);
+    const frames = [];
+    const free = (v) => {
+      let f = 0;
+      for (const u of graph.neighbors[v]) if (!colors[u]) f++;
+      return f;
+    };
+    const choose = () => {
+      if (order) {
+        for (const u of order) if (!colors[u]) return u;
+        return -1;
+      }
+      let best = -1;
+      let bs = 0;
+      let bf = 0;
+      for (let v = 0; v < n; v++) {
+        if (colors[v]) continue;
+        const s = popcount(domains[v] & ~tried[v]);
+        const f = free(v);
+        if (best < 0 || s < bs || (s === bs && f > bf)) [best, bs, bf] = [v, s, f];
+      }
+      return best;
+    };
+    const undo = (fr) => {
+      colors[fr.v] = 0;
+      for (const u of fr.pruned) domains[u] |= bit(fr.color);
+      tried[fr.v] |= bit(fr.color);
+    };
+    let frame = null;
+    for (;;) {
+      if (tries >= cap) return { tries, success: false, capped: true };
+      if (!frame) {
+        const v = choose();
+        if (v < 0) return { tries, success: true, capped: false };
+        frame = { v };
+      }
+      const v = frame.v;
+      const opts = domains[v] & ~tried[v];
+      tries++;
+      if (!opts) {
+        tried[v] = 0;
+        if (!frames.length) return { tries, success: false, capped: false };
+        frame = frames.pop();
+        undo(frame);
+        continue;
+      }
+      let c = 1;
+      while (!(opts & bit(c))) c++;
+      colors[v] = c;
+      const pruned = [];
+      let wiped = false;
+      for (const u of graph.neighbors[v]) {
+        if (colors[u] || !(domains[u] & bit(c))) continue;
+        domains[u] &= ~bit(c);
+        pruned.push(u);
+        if (!domains[u]) wiped = true;
+      }
+      frame.color = c;
+      frame.pruned = pruned;
+      if (wiped) {
+        undo(frame);
+        continue;
+      }
+      frames.push(frame);
+      frame = null;
+    }
+  }
+
   // Local search (min-conflicts): start with every region colored at random,
   // then keep recoloring a region that clashes with a neighbor, choosing the
   // color with the fewest clashes. When no move helps, make a random one.
@@ -840,6 +1055,10 @@
     backtrackTrace,
     forwardCheckTrace,
     smallestLastTrace,
+    proofTrace,
+    canFinish,
+    trappedGroup,
+    searchCount,
     kempeTrace,
     minConflictsTrace,
   };
