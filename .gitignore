@@ -4,3 +4,6 @@ screenshots/
 
 # Lecture notes: the professor's material, kept out of the public repo (see ref/notice/README.md)
 thinking-about-thinking-lecture1.pdf
+
+# Local KLMS submission package (built from dist/ and docs/)
+submission/
