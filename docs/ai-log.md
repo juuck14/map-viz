@@ -350,12 +350,20 @@ mode and at 390 px, and runs all 7 methods on all 8 maps, with no page errors.
     Nishizeki and Saito 1981, "A linear 5-coloring algorithm of planar graphs".
   - Not confirmed from a source: the counts 1,936 and 633, the quadratic running time,
     and that the 1976 paper covers 3-coloring of planar graphs.
+  - Follow-up (messages 3–4 of this session): four journal and author hosts were allowed in
+    the environment. Project Euclid and the ACM library answer scripts with a bot check, so
+    the papers were not read. Robin Thomas's page on the RSST proof
+    (thomas.math.gatech.edu/FC/fourcolor.html) was read. It confirms 633 configurations and
+    a quadratic algorithm (vs. Appel–Haken's quartic). It gives Appel–Haken's unavoidable set
+    as 1,476, so the page's "1,936" was **an error** (an unsourced number from the AI) and
+    now reads "1,476 in their final version". Still not confirmed: planar 3-coloring in
+    Garey–Johnson–Stockmeyer (ScienceDirect refuses scripts).
 
 **Still to do by a human.**
 
 - [ ] Read the new text in §6, §9 and §10 and make sure you can explain each step.
-- [ ] Check the claims marked "not confirmed" above (1,936, 633, quadratic time, planar 3-coloring).
+- [ ] Check planar 3-coloring in Garey–Johnson–Stockmeyer 1976 (the other claims are now checked).
 - [ ] Decide the model line in About (sessions 1–2 Opus 5.5, session 3 partly Sonnet 5.5,
-      this one Opus 5.5) and the message count (27 in 4 sessions, as of the second message
+      this one Opus 5.5) and the message count (29 in 4 sessions, as of the fourth message
       of this session).
 - [ ] Re-trace the golden examples by hand (carried over).

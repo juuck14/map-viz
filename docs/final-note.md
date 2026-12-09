@@ -31,7 +31,7 @@ cost grows with the map, and why four colors always suffice.
 | §6 "doomed from step 12" | Exact search, and brute force in the tests |
 | Forward checking = backtracking minus wasted branches | Checked node for node on 63 runs; not proved |
 | §9 curves | Measured on random Voronoi maps; not a worst-case bound |
-| Results from the literature (§6, §9, §10) | Cited. Some confirmed in sources; 1,936, 633 and the quadratic time not yet |
+| Results from the literature (§6, §9, §10) | Cited. Checked in sources, except planar 3-coloring (GJS 1976) |
 | The Four Color Theorem | Cited; only its idea is shown |
 
 ## 3. Audience
@@ -42,7 +42,7 @@ People who know the theorem by name but no graph theory. One visual language: a 
 
 ## 4. Prompts and steps
 
-Claude Code (cloud), four sessions, 27 typed messages (see the prompt summary).
+Claude Code (cloud), four sessions, 29 typed messages (see the prompt summary).
 
 1. **Oct 28–29.** Plan, first demo, generated maps, seven algorithms.
 2. **Nov 14–17.** My critique: a control panel that taught nothing. Rebuilt around stripes.
