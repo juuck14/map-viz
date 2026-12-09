@@ -1,66 +1,43 @@
-# Prompt summary — visualization project
+# Prompt Summary: Visualization Project
 
-Seojin Park · "Four colors, one at a time" (map coloring, step by step)
+Seojin Park, AIM.60003, final submission (December 10, 2026)\
+Project: an interactive web page on map coloring algorithms and the Four Color Theorem
 
-## Tool and models
+## 1. Tool and model
 
-- **Tool:** Claude Code, cloud sessions working directly in the GitHub repository
-  `juuck14/map-viz`.
-- **Models:** Claude Opus 5.5 in sessions 1, 2 and 4. Session 3 started on Claude Opus 5.5
-  and was switched to Claude Sonnet 5.5.
-- **Total:** 4 sessions, 30 typed messages (6, 5, 14 and 5), counted on Dec 9.
-- The full prompt log is not included. Prompts below are summarized, not verbatim.
+The project was built with Claude Code, run in cloud sessions that worked directly in the GitHub repository juuck14/map-viz. The model was Claude Opus 5.5 in sessions 1, 2, and 4. Session 3 started on Claude Opus 5.5 and was switched to Claude Sonnet 5.5 partway through. In total there were 4 sessions and 30 typed messages (6, 5, 14, and 5), counted on December 9, 2026. The prompts below are summarized; the full log is not included.
 
-## Sessions
+## 2. Sessions
 
-| # | Dates | Messages | Purpose of the prompts |
-|---|---|---|---|
-| 1 | Oct 28–29 | 6 | Read the proposal and course files and plan. Build the Nov 1 demo (manual coloring, graph view, greedy, backtracking). Then: make the maps far more varied and less ugly, visualize the computation, add algorithms. |
-| 2 | Nov 14–17 | 5 | "You can't learn anything from this page. Show the inner mechanism so it clicks at a glance; rebuild it almost from scratch." Then publish to GitHub Pages and package the demo zip. |
-| 3 | Nov 29–30 | 14 | Add the anonymized course notices. Ask what the presentation needs. Cut the text; remove sections 9 (peeling) and 8 (Kempe); add an "About this page" section; write a talk script and a site guide. |
-| 4 | Dec 9 | 5 | Organize the final submission. Then feedback on the page: no time complexity, no insight into when DSATUR fails, and the page assumes the theorem with no insight into its proof. Added §6 (DSATUR's blind spot), §9 (how the cost grows) and §10 (why four colors suffice). Then: how to check the unconfirmed citations, and which network hosts to allow for that; I uploaded the one paper that could not be fetched. |
+| Session | Dates | Messages | Purpose of the prompts |
+|----|--------|-----|----------------------------------------------------------|
+| 1 | Oct 28–29 | 6 | Read the proposal and course files and plan the work. Build the demo for November 1 (manual coloring, graph view, greedy coloring, backtracking). Make the maps more varied, show the computation, and add more algorithms. |
+| 2 | Nov 14–17 | 5 | I judged that the page did not teach anything and asked for it to be rebuilt so that the mechanism of each algorithm is visible at a glance. Publish the page on GitHub Pages and package the demo. |
+| 3 | Nov 29–30 | 14 | Add the course notices on AI use. Prepare for the presentation. Shorten the text, remove the sections on peeling and Kempe chains, add a section describing how the page was made, and write a talk script and a guide to the site. |
+| 4 | Dec 9 | 5 | Organize the final submission. Respond to feedback: add time complexity, cases where DSATUR fails, and the idea of the proof (Sections 6, 9, and 10). Check the cited results against the sources; I supplied one paper that could not be downloaded automatically. |
 
-## How the interaction was structured
+## 3. How the work was organized
 
-- **First prompt:** the proposal and course files, with "read these and think about how to
-  proceed". The AI proposed the plan (single HTML file, algorithms recorded as step traces,
-  an independent checker, an AI-use log), and I approved it.
-- **Continuing:** each later session started from my reaction to the page on screen, not
-  from a code request. The AI diagnosed the problem from screenshots and proposed changes.
-- **When it stalled:** on Nov 14 the page worked but taught nothing. Instead of patching,
-  I asked for a rebuild around one question: what does the computation look like?
-- **Handoff:** the repository carries the state between sessions: README, `docs/ai-log.md`
-  (decisions, errors found, open items), and the tests.
-- **Verification criteria:** every step of every run is re-checked against a neighbor list
-  the page never uses; claims printed on the page are tests; bugs are planted to make sure
-  the tests can fail; a headless browser runs every figure in light, dark and phone width.
+In the first prompt I gave the proposal and the course files and asked for a plan. The AI proposed a single HTML file, algorithms recorded as step-by-step traces, an independent checker, and a log of AI use, and I approved this plan. Each later session started from my assessment of the page as it was, not from a request for specific code. When the page worked but did not explain anything (November 14), I asked for a rebuild instead of small fixes. The repository kept the state between sessions: the README, a log of decisions and errors, and the tests.
 
-## What the AI did and what I did
+Results were verified as follows. Every step of every algorithm run is checked against an adjacency list that the page itself does not use. Numerical claims on the page are covered by tests. Errors were deliberately introduced into the code to confirm that the tests detect them. The page was tested in a browser in light mode, dark mode, and at phone width.
 
-| | AI | Me |
-|---|---|---|
-| Code | All of it: algorithms, map generator, figures, build | — |
-| Tests and checks | Wrote the tests, the checker, the palette checks, the mutation runs | Required an independent checker in the proposal |
-| Text | First drafts of all page text | Asked for the cuts; edited the About section |
-| Design | Proposed the stripe language and the search-tree view | Rejected the control-panel version; chose what to keep and cut |
-| Math | Traced the small example runs | Topic and proposal; hand re-tracing still to do |
+## 4. Division of work
 
-## Errors found in AI output (examples)
+| Part | AI | Me |
+|-------|------------------------|------------------------|
+| Code | Algorithms, map generator, figures, build script | None |
+| Tests | Tests, checker, color checks, error-injection runs | Required an independent checker in the proposal |
+| Text | First drafts of the page text | Requested cuts; edited the section on how the page was made |
+| Design | Proposed the striped regions and the search-tree view | Rejected the first version; chose what to keep and remove |
+| Mathematics | Traced the small examples | Chose the topic and wrote the proposal; hand-checking not yet done |
 
-Full list in `docs/ai-log.md`.
+## 5. Errors found in the AI's output
 
-- Kempe-chain repair never ran on any map, because the first design could never get stuck.
-  Found by measuring, then redesigned.
-- Forward checking with "most constrained first" never backtracked, so its benefit was
-  invisible. Fixed by also running it in backtracking's fixed order.
-- The first palette failed the color-vision check (two colors too close).
-- Section 7's text said all three searches used the same order; one picks its own.
-- Several layout bugs (edges outside the map, regions poking out from their dots) found
-  on screenshots.
-- Dec 9: the first Kempe-chain demo only swapped one-region chains, which hid the idea;
-  it now shows a blocked chain, then an open one.
-- Dec 9: the AI log said literature claims were "checked" before any source was read, and
-  gave Gonthier's formal proof as 2005 (published 2008). Corrected after checking
-  bibliographic databases. The authors' page confirms 633 and quadratic time and gives
-  Appel–Haken's set as 1,476, not 1,936; the page was corrected. The Garey–Johnson–Stockmeyer
-  paper (uploaded) confirms planar 3-coloring is NP-complete.
+- Kempe-chain repair never ran on any map, because the first design could never get stuck. This was found by measurement and the design was changed.
+- Forward checking with the most-constrained-first rule never backtracked, so its benefit could not be seen. It is now also run in the fixed order used by backtracking.
+- The first color palette failed a color-blindness check.
+- The text of one section said that all three searches used the same order; one of them chooses its own.
+- Several layout errors were found on screenshots.
+- The first demonstration of Kempe chains only swapped chains of a single region, which did not show the idea. It now shows a blocked chain and then a chain that can be swapped.
+- The log described cited results as checked before any source had been read, and gave the year of Gonthier's formal proof as 2005 instead of 2008. The page also gave the number of configurations in the Appel–Haken proof as 1,936; the source gives 1,476. Both were corrected. All cited results were then checked against the original papers or the authors' own description.
