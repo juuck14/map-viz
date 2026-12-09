@@ -6,9 +6,9 @@ Seojin Park · "Four colors, one at a time" (map coloring, step by step)
 
 - **Tool:** Claude Code, cloud sessions working directly in the GitHub repository
   `juuck14/map-viz`.
-- **Models:** Claude Opus 5.5 in sessions 1 and 2. Session 3 started on Claude Opus 5.5
+- **Models:** Claude Opus 5.5 in sessions 1, 2 and 4. Session 3 started on Claude Opus 5.5
   and was switched to Claude Sonnet 5.5.
-- **Total:** 3 sessions, 25 typed messages (6, 5 and 14), counted on Nov 30.
+- **Total:** 4 sessions, 27 typed messages (6, 5, 14 and 2), counted on Dec 9.
 - The full prompt log is not included. Prompts below are summarized, not verbatim.
 
 ## Sessions
@@ -18,6 +18,7 @@ Seojin Park · "Four colors, one at a time" (map coloring, step by step)
 | 1 | Oct 28–29 | 6 | Read the proposal and course files and plan. Build the Nov 1 demo (manual coloring, graph view, greedy, backtracking). Then: make the maps far more varied and less ugly, visualize the computation, add algorithms. |
 | 2 | Nov 14–17 | 5 | "You can't learn anything from this page. Show the inner mechanism so it clicks at a glance; rebuild it almost from scratch." Then publish to GitHub Pages and package the demo zip. |
 | 3 | Nov 29–30 | 14 | Add the anonymized course notices. Ask what the presentation needs. Cut the text; remove sections 9 (peeling) and 8 (Kempe); add an "About this page" section; write a talk script and a site guide. |
+| 4 | Dec 9 | 2 | Organize the final submission. Then feedback on the page: no time complexity, no insight into when DSATUR fails, and the page assumes the theorem with no insight into its proof. Added §6 (DSATUR's blind spot), §9 (how the cost grows) and §10 (why four colors suffice). |
 
 ## How the interaction was structured
 
@@ -56,3 +57,9 @@ Full list in `docs/ai-log.md`.
 - Section 7's text said all three searches used the same order; one picks its own.
 - Several layout bugs (edges outside the map, regions poking out from their dots) found
   on screenshots.
+- Dec 9: the first Kempe-chain demo only swapped one-region chains, which hid the idea;
+  it now shows a blocked chain, then an open one.
+- Dec 9: the AI log said literature claims were "checked" before any source was read, and
+  gave Gonthier's formal proof as 2005 (published 2008). Corrected after checking
+  bibliographic databases; 1,936 configurations, 633 configurations and the quadratic-time
+  claim are still not confirmed against the papers.

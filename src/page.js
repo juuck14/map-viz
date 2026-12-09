@@ -882,7 +882,7 @@
     });
     const r0 = rows[0];
     $('f9-caption').textContent =
-      `Random maps: each region is the cell around a random point, with about six neighbors (denser than the maps above). ` +
+      `Random maps: each region is the cell around a random point. Inland cells have about six neighbors, more than in the maps above. ` +
       `${r0.maps.rules} maps per size for greedy (random order) and DSATUR, ${r0.maps.search} for the searches. ` +
       `Shaded: the middle half of the maps. A search stops at ${full(G.cap)} tries; hollow dots reached it.`;
     let t = `<table><thead><tr><th>Regions</th><th>Greedy stuck</th><th>DSATUR stuck</th>${Object.values(S).map((x) => `<th>${x}<br><small>median tries</small></th>`).join('')}</tr></thead><tbody>`;

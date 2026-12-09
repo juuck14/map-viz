@@ -271,3 +271,91 @@ mode and at 390 px, and runs all 7 methods on all 8 maps, with no page errors.
       then run `npm run build`. The number of messages is filled in: 25 typed messages in
       three sessions (6, 5 and 14), counted on Nov 30.
 - [ ] Check that the "I did" and "Checked" lines say what you want to say.
+
+## 2026-12-09 — session 5: final notes, then three sections from feedback
+
+(The log's sessions 1 and 2 were one conversation, so this is the fourth conversation.)
+
+**Prompts (summary).**
+
+1. "Organize what is needed for tomorrow's final submission." The AI read the notices,
+   listed what the visualization part needs, drafted the one-page note and the prompt
+   summary (`docs/final-note.md`, `docs/prompt-summary.md`), and rendered them as PDFs.
+2. Feedback on the page, three points:
+   - algorithms are about time complexity, and the page says nothing about it;
+   - the point of heuristics like DSATUR is when they fail, and there is no insight on that;
+   - the page assumes the Four Color Theorem and gives no insight into its proof.
+
+**What changed.**
+
+- **§6 Where most cornered first goes wrong.** A new generated map, "Blind spot" (28
+  regions), where DSATUR gets stuck. An exact check (`canFinish`) finds the step from which
+  the map can no longer be finished: step 12, where V takes the first free color (yellow).
+  No region runs out until step 16, and DSATUR notices at step 17. From step 12, Z, AA and
+  AB all touch each other and have only blue and green left: §2's odd-ring argument on a
+  triangle. A tab replays the run with green at V, and DSATUR finishes. A note lists what
+  each rule promises.
+- **§9 How the cost grows.** `tools/growth.js` measures greedy, DSATUR and three searches on
+  random Voronoi maps of 10 to 400 regions (200 maps per size for the rules, 40 for the
+  searches, searches stopped at 1,000,000 tries). Two charts, with hover and a table, and
+  notes on the work per method and on how hard 2 to 6 colors are.
+- **§10 Why four colors are always enough.** The proof's induction run on Greedy trap:
+  Euler's bound, peeling the most connected region with at most five neighbors, and
+  putting regions back with Kempe chains. G returns next to all four colors: one chain is
+  blocked, the next one works. Then the gap at five neighbors and the 1976 proof.
+- Sections 6–8 became 7, 8 and 11. The hero links to §10.
+
+**Errors and wrong turns found in AI-generated work, and fixes.**
+
+1. **Stale build.** The committed `dist/index.html` still said "Claude Opus 5." after the
+   Nov 30 fix in `src/`. GitHub Pages rebuilds, so only the file in the repository (and any
+   zip) was wrong. Rebuilt.
+2. **The model line on the page.** It says Claude Opus 5.5 for all sessions, but the session
+   record shows the Nov 29–30 session ended on Claude Sonnet 5.5. Flagged for the author.
+3. **DSATUR never failed on the existing maps,** so "no promise for four" had no example.
+   Measured first: DSATUR got stuck on 4 of about 600 generated maps of 24–40 regions, and on
+   10% of random Voronoi maps of 40 regions. In all four generated cases the doomed step had
+   another free color that would have saved the run. The map was then found by seed search.
+4. **One-region Kempe chains.** The repair took the smallest chain that works, which on
+   every map was mostly a single region: a recoloring, not a chain. The figure now shows the
+   first blocked chain and then the largest open one.
+5. **An assumption the data rejected.** Most-cornered forward checking looked linear up to
+   200 regions (248 tries) but jumped to 274,661 at 280 and hit the cap at 400. The text says
+   "each one hits a wall" instead of implying that looking ahead fixes the cost.
+6. **"About six neighbors"** in the §9 caption was true only inland: random maps average
+   3.5 neighbors at 10 regions and 5.7 at 400. Reworded.
+7. **Charts on phones.** The SVG scaled down, so tick labels were about 6 px, and the table
+   overflowed. Charts are now drawn at the box width (short labels when narrow), and the
+   table scrolls.
+
+**Verification.**
+
+- 262 tests pass (33 new for §6, §9 and §10). Three planted bugs were caught by 10, 5 and 6
+  tests: peeling the least connected region, the try counter forgetting to reset a region,
+  and swapping a blocked chain.
+- The try counter agrees with the recorded searches on every map, and the stored §9 numbers
+  match a fresh run for sizes up to 25.
+- The smoke test drives the new figures in light mode, dark mode and at 390 px.
+- **Literature claims, checked against sources this network reaches** (Crossref, OpenAlex,
+  zbMATH; Wikipedia is blocked):
+  - Confirmed: Kempe 1879 (American Journal of Mathematics). Heawood 1890: the review
+    says one swap suffices for four neighbors, five can need two swaps at once, Heawood
+    gives a map where Kempe's method fails, five colors suffice, and the average region
+    has 6 − 12/n borders. Brélaz 1979: "a method ... which is exact for bipartite graphs".
+    Gonthier's formal proof: Notices of the AMS, 2008 (the page said 2005; corrected).
+    Appel and Haken: announced 1976 (Bulletin of the AMS), full papers 1977.
+  - Title and year only (content not read): Garey, Johnson and Stockmeyer 1976, "Some
+    simplified NP-complete graph problems"; Robertson, Sanders, Seymour and Thomas 1996,
+    "Efficiently four-coloring planar graphs", and 1997, "The Four-Colour Theorem"; Chiba,
+    Nishizeki and Saito 1981, "A linear 5-coloring algorithm of planar graphs".
+  - Not confirmed from a source: the counts 1,936 and 633, the quadratic running time,
+    and that the 1976 paper covers 3-coloring of planar graphs.
+
+**Still to do by a human.**
+
+- [ ] Read the new text in §6, §9 and §10 and make sure you can explain each step.
+- [ ] Check the claims marked "not confirmed" above (1,936, 633, quadratic time, planar 3-coloring).
+- [ ] Decide the model line in About (sessions 1–2 Opus 5.5, session 3 partly Sonnet 5.5,
+      this one Opus 5.5) and the message count (27 in 4 sessions, as of the second message
+      of this session).
+- [ ] Re-trace the golden examples by hand (carried over).

@@ -4,7 +4,8 @@
 // is a region, and a ring of sea points outside the disk closes the coast.
 // Two regions are neighbors when their cells share an edge (a Delaunay edge
 // between two land points). These maps are denser than the page's drawn maps:
-// cells have about six neighbors, like a honeycomb.
+// inland cells have about six neighbors, like a honeycomb (coastal cells fewer,
+// so small maps average less: 3.5 at 10 regions, 5.7 at 400).
 //
 // Writes src/growth-data.js. Needs the dev dependency d3-delaunay:
 //   npm install && node tools/growth.js
