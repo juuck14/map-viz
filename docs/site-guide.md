@@ -223,7 +223,7 @@
   - Greedy: n번 선택, 각자 이웃만 확인. 지도의 경계는 3n개 미만(오일러)이라 작업량은 n에 비례한다.
   - DSATUR: 매번 가장 몰린 지역을 찾느라 n²에 비례한다 (우선순위 큐를 쓰면 n log n).
   - 탐색: 최악은 4ⁿ번. 앞을 내다보면 벽(중앙값 1만 회 초과)이 35개에서 50개, 280개로 밀릴 뿐 없어지지 않는다.
-  - k색: 2색은 쉽다. 3색은 지도에서도 NP-완전(Garey, Johnson, Stockmeyer 1976). 4색은 항상 가능하고 n²에 찾는 방법이 있다(Robertson, Sanders, Seymour, Thomas 1996, 증명의 633가지 경우를 이용). 5색은 n(Chiba, Nishizeki, Saito 1981). 6색은 n(§10의 peeling).
+  - k색: 2색은 쉽다. 3색은 지도에서도, 이웃이 4개 이하인 지도로 제한해도 NP-완전(Garey, Johnson, Stockmeyer 1976, 247쪽 표와 정리 2.2). 4색은 항상 가능하고 n²에 찾는 방법이 있다(Robertson, Sanders, Seymour, Thomas 1996, 증명의 633가지 경우를 이용). 5색은 n(Chiba, Nishizeki, Saito 1981). 6색은 n(§10의 peeling).
 
 ### §10 Why four colors are always enough
 

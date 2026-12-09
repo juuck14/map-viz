@@ -356,14 +356,19 @@ mode and at 390 px, and runs all 7 methods on all 8 maps, with no page errors.
     (thomas.math.gatech.edu/FC/fourcolor.html) was read. It confirms 633 configurations and
     a quadratic algorithm (vs. Appel–Haken's quartic). It gives Appel–Haken's unavoidable set
     as 1,476, so the page's "1,936" was **an error** (an unsourced number from the AI) and
-    now reads "1,476 in their final version". Still not confirmed: planar 3-coloring in
-    Garey–Johnson–Stockmeyer (ScienceDirect refuses scripts).
+    now reads "1,476 in their final version".
+  - Follow-up (message 5): Seojin uploaded the Garey–Johnson–Stockmeyer paper (Theor.
+    Comput. Sci. 1 (1976) 237–267). The table on p. 247 lists Planar Graph 3-Colorability
+    with node degree at most 4 as NP-complete; Theorem 2.2 (p. 249) proves it with a
+    13-node "crossover" gadget that removes edge crossings. Confirmed; §9 now adds the
+    degree bound. The same page notes that with degree at most 3, Brooks' theorem makes
+    3-coloring easy, so 4 is the exact threshold.
 
 **Still to do by a human.**
 
 - [ ] Read the new text in §6, §9 and §10 and make sure you can explain each step.
-- [ ] Check planar 3-coloring in Garey–Johnson–Stockmeyer 1976 (the other claims are now checked).
+- [x] Check the cited claims: all now checked in a source (Dec 9, messages 3–5).
 - [ ] Decide the model line in About (sessions 1–2 Opus 5.5, session 3 partly Sonnet 5.5,
-      this one Opus 5.5) and the message count (29 in 4 sessions, as of the fourth message
+      this one Opus 5.5) and the message count (30 in 4 sessions, as of the fifth message
       of this session).
 - [ ] Re-trace the golden examples by hand (carried over).
