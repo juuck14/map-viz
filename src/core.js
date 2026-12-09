@@ -790,7 +790,26 @@
       peeled[v] = 0;
       let { available, blockers } = colorOptions(graph, colors, v, 0);
       if (!available.length) {
-        const single = findKempeSwap(graph, colors, v);
+        // Every chain one could try: from v's a-neighbors, through a and b.
+        // It is blocked if it reaches a b-neighbor of v (swapping it would
+        // only trade one color for the other). Show the first blocked one,
+        // then swap the largest open one, so the chain is easy to see.
+        const tries = [];
+        for (let a = 1; a <= NUM_COLORS; a++) {
+          for (let b = 1; b <= NUM_COLORS; b++) {
+            if (a === b) continue;
+            const starts = graph.neighbors[v].filter((u) => colors[u] === a);
+            if (!starts.length) continue;
+            const chain = new Set();
+            for (const u of starts) for (const w of kempeChain(graph, colors, u, a, b)) chain.add(w);
+            const hits = graph.neighbors[v].filter((u) => colors[u] === b && chain.has(u));
+            tries.push({ a, b, chain: [...chain].sort((x, y) => x - y), starts, hits });
+          }
+        }
+        const blocked = tries.find((t) => t.hits.length);
+        let single = null;
+        for (const t of tries) if (!t.hits.length && (!single || t.chain.length > single.chain.length)) single = t;
+        if (blocked) steps.push({ kind: 'blocked', v, pos: k, ...blocked, blockers, colors: colors.slice(), peeled: peeled.slice() });
         const moves = single ? [single] : findDoubleSwap(graph, colors, v);
         if (!moves) {
           steps.push({ kind: 'stuck', v, pos: k, blockers, kempe: true, colors: colors.slice(), peeled: peeled.slice() });

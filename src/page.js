@@ -392,7 +392,7 @@
   const DOOM_KEY = '<span><i class="tk"></i>one column per step</span><span><i></i>some region already dead</span>';
 
   const tickOf = (s) =>
-    ({ assign: s.color, stuck: 'bad', deadend: 'bad', wipeout: 'bad', undo: 'undo', done: 'done', limit: 'bad', fail: 'bad', move: s.to, chain: 'other', swap: 'other', peel: 'undo' })[s.kind] || null;
+    ({ assign: s.color, stuck: 'bad', deadend: 'bad', wipeout: 'bad', undo: 'undo', done: 'done', limit: 'bad', fail: 'bad', move: s.to, chain: 'other', swap: 'other', blocked: 'bad', peel: 'undo' })[s.kind] || null;
 
   // Draw step k of a run on a MapView: colors (with a pulse if this is the
   // next step after `prev`), the active region, arrows at dead ends.
@@ -415,9 +415,10 @@
     }
     if (s.kind === 'move') marks[s.v] = 'active';
     if (opts.next !== undefined && opts.next >= 0 && !marks[opts.next]) marks[opts.next] = 'next';
+    if (opts.extra) for (const [v, cls] of Object.entries(opts.extra)) if (!marks[v]) marks[v] = cls;
     view.setMarks(marks);
     view.setArrows(arrows);
-    if (s.kind === 'chain' || s.kind === 'swap') view.showChain(s.chain);
+    if (s.kind === 'chain' || s.kind === 'swap' || s.kind === 'blocked') view.showChain(s.chain);
     view.showClashes(opts.clashes !== false);
     view.setBadges(badges);
   }
@@ -526,7 +527,90 @@
   })();
 
   // ===========================================================================
-  // 6. Backtracking with its search tree.
+  // 6. Where DSATUR goes wrong: doomed long before it notices.
+  // ===========================================================================
+  (function blind() {
+    const b = get('blindspot');
+    const g = b.graph;
+    const view = new MapView($('f6b-map'), b, { labels: 'auto' });
+    const readout = $('f6b-readout');
+    const first = Core.dsaturTrace(g);
+    // The first step from which the coloring can no longer be finished.
+    const fatal = first.steps.findIndex((s) => Core.canFinish(g, s.colors) === false);
+    const fs = first.steps[fatal];
+    const other = fs.available.find((c) => c !== fs.color);
+    const runs = {
+      first: first,
+      other: Core.dsaturTrace(g, { force: { pos: fs.pos, color: other } }),
+    };
+    const group = Core.trappedGroup(g, fs.colors);
+    const pairs = [];
+    for (const v of group) for (const u of g.neighbors[v]) if (u > v && group.includes(u)) pairs.push([v, u]);
+    const clique = pairs.length === (group.length * (group.length - 1)) / 2;
+    let trace;
+    let dead;
+    let doomed;
+    let mode = 'first';
+
+    const player = new Player({
+      host: $('f6b-player'),
+      length: 1,
+      onStep: (k, prev) => step(k, prev),
+      tick: (k) => trace && trace.steps[k] && tickOf(trace.steps[k]),
+      doomed: (k) => !!(doomed && doomed[k]),
+      legend: '<span><i class="tk"></i>one column per step</span><span><i></i>no way to finish from here</span>',
+    });
+
+    function load(m) {
+      mode = m;
+      trace = runs[m];
+      dead = deadPerStep(g, trace);
+      doomed = trace.steps.map((s) => Core.canFinish(g, s.colors) === false);
+      player.setLength(trace.steps.length, m === 'first' ? 0 : fatal);
+    }
+
+    function step(k, prev) {
+      if (!trace) return;
+      const s = trace.steps[k];
+      const nx = trace.steps[k + 1];
+      const trapped = mode === 'first' && doomed[k] && s.kind !== 'stuck';
+      showStep(view, trace, k, prev, g, {
+        dead,
+        next: nx && nx.v !== undefined ? nx.v : -1,
+        extra: trapped ? Object.fromEntries(group.map((v) => [v, 'trap'])) : null,
+      });
+      view.highlightEdges(trapped ? pairs : []);
+      let html = '';
+      if (k === fatal && s.kind === 'assign') {
+        const before = trace.steps[k - 1].colors;
+        if (mode === 'first') {
+          html = `<div class="callout bad"><h4>Step ${k}: ${nm(g, s.v)} takes ${swn(s.color)}</h4>${slots(g, before, s.v, { chosen: s.color })}
+            <p>The first free color. ${sw(other)} would have kept a way out. From here, nothing can finish this map.</p></div>`;
+        } else {
+          html = `<div class="callout good"><h4>Step ${k}: ${nm(g, s.v)} takes ${swn(s.color)}</h4>${slots(g, before, s.v, { chosen: s.color })}
+            <p>The same run, but with ${sw(s.color)} here.</p></div>`;
+        }
+      } else html = describe('dsatur', trace, k, g, dead);
+      if (trapped && k > fatal) {
+        const masks = Core.optionMasks(g, s.colors);
+        const left = group.reduce((m, v) => m | masks[v], 0);
+        html += `<div class="callout bad soft"><p>Doomed since step ${fatal}. ${nms(g, group)} ${clique ? 'all touch each other' : 'are linked'}
+          and have only ${list(bitsOf(left).map(sw))} left: ${popcount(left)} colors for ${group.length} regions.
+          Each still has stripes, so nothing looks wrong yet.</p></div>`;
+      }
+      if (s.kind === 'stuck' && mode === 'first') html += `<p class="muted">It was lost at step ${fatal}, ${plural(k - fatal, 'step')} earlier.</p>`;
+      readout.innerHTML = html;
+    }
+
+    tabs($('f6b-mode'), [
+      { key: 'first', label: 'First free color' },
+      { key: 'other', label: `${NAMES[other][0].toUpperCase() + NAMES[other].slice(1)} at ${g.ids[fs.v]}` },
+    ], load, 'first');
+    load('first');
+  })();
+
+  // ===========================================================================
+  // 7. Backtracking with its search tree.
   // ===========================================================================
   (function backtrack() {
     const b = get('continent');
@@ -574,7 +658,7 @@
   })();
 
   // ===========================================================================
-  // 7. Three searches, same map: plain, forward checking, most cornered first.
+  // 8. Three searches, same map: plain, forward checking, most cornered first.
   // ===========================================================================
   (function trio() {
     const b = get('ragged');
@@ -638,7 +722,238 @@
   })();
 
   // ===========================================================================
-  // 8. Playground.
+  // Charts (section 9): small SVG line charts with direct labels, a hover
+  // crosshair and tooltip. Series colors are CSS variables (style.css).
+  // ===========================================================================
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function svg(tag, attrs, parent) {
+    const e = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  // Drawn at the box's own width, so text keeps its size on a phone; redrawn
+  // when the width changes.
+  function lineChart(host, o) {
+    let drawn = 0;
+    const draw = () => {
+      const w = Math.round(Math.max(300, Math.min(560, host.clientWidth || 560)));
+      if (Math.abs(w - drawn) < 8) return;
+      drawn = w;
+      drawChart(host, o, w);
+    };
+    draw();
+    if (typeof ResizeObserver === 'function') new ResizeObserver(draw).observe(host);
+  }
+
+  function drawChart(host, o, W) {
+    const H = W < 460 ? 250 : 300;
+    const m = { l: 46, r: W < 460 ? 120 : 132, t: 16, b: 34 };
+    const pw = W - m.l - m.r;
+    const ph = H - m.t - m.b;
+    const scale = (ax, size, flip) => {
+      const f = ax.log ? Math.log10 : (v) => v;
+      const a = f(ax.min);
+      const b = f(ax.max);
+      return (v) => (flip ? size - ((f(v) - a) / (b - a)) * size : ((f(v) - a) / (b - a)) * size);
+    };
+    const X = scale(o.x, pw, false);
+    const Y = scale(o.y, ph, true);
+    const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'linechart', role: 'img', 'aria-label': o.label });
+    const plot = svg('g', { transform: `translate(${m.l},${m.t})` }, root);
+    const grid = svg('g', { class: 'grid' }, plot);
+    for (const t of o.y.ticks) {
+      svg('line', { x1: 0, x2: pw, y1: Y(t), y2: Y(t) }, grid);
+      svg('text', { x: -8, y: Y(t), class: 'tick y' }, grid).textContent = o.y.fmt(t);
+    }
+    for (const t of o.x.ticks) svg('text', { x: X(t), y: ph + 20, class: 'tick x' }, grid).textContent = o.x.fmt(t);
+    svg('line', { x1: 0, x2: pw, y1: ph, y2: ph, class: 'axis' }, grid);
+    svg('text', { x: pw, y: ph + 32, class: 'axis-name' }, grid).textContent = o.x.name;
+    if (o.ceiling) {
+      svg('line', { x1: 0, x2: pw, y1: Y(o.ceiling.y), y2: Y(o.ceiling.y), class: 'ceiling' }, plot);
+      svg('text', { x: 4, y: Y(o.ceiling.y) - 6, class: 'ceiling-label' }, plot).textContent = o.ceiling.label;
+    }
+    const ends = [];
+    const all = (o.ref ? [o.ref] : []).concat(o.series);
+    for (const sr of all) {
+      const pts = sr.points.filter((p) => p.y !== null && p.y !== undefined);
+      if (!pts.length) continue;
+      const g = svg('g', { class: `series ${sr.cls}` }, plot);
+      if (pts[0].lo !== undefined) {
+        const top = pts.map((p) => `${X(p.x)},${Y(p.hi)}`);
+        const bot = pts.slice().reverse().map((p) => `${X(p.x)},${Y(p.lo)}`);
+        svg('path', { d: `M${top.join('L')}L${bot.join('L')}Z`, class: 'band' }, g);
+      }
+      svg('path', { d: 'M' + pts.map((p) => `${X(p.x)},${Y(p.y)}`).join('L'), class: 'line' + (sr.dash ? ' dash' : '') }, g);
+      if (!sr.ref) for (const p of pts) svg('circle', { cx: X(p.x), cy: Y(p.y), r: 4, class: 'dot' + (p.capped ? ' open' : '') }, g);
+      const last = pts[pts.length - 1];
+      ends.push({ sr, x: X(last.x), y: Y(last.y), want: Y(last.y) });
+    }
+    // Direct labels at the line ends, nudged apart.
+    ends.sort((a, b) => a.want - b.want);
+    for (let i = 1; i < ends.length; i++) if (ends[i].want - ends[i - 1].want < 15) ends[i].want = ends[i - 1].want + 15;
+    for (const e of ends) {
+      const g = svg('g', { class: `series ${e.sr.cls}` }, plot);
+      const lx = Math.min(e.x, pw) + 10;
+      svg('line', { x1: lx, x2: lx + 12, y1: e.want, y2: e.want, class: 'key' + (e.sr.dash ? ' dash' : '') }, g);
+      svg('text', { x: lx + 17, y: e.want, class: 'end-label' }, g).textContent = W < 460 && e.sr.short ? e.sr.short : e.sr.name;
+    }
+    // Hover: snap to the nearest measured size.
+    const xs = [...new Set(all.flatMap((sr) => sr.points.map((p) => p.x)))].sort((a, b) => a - b);
+    const cross = svg('line', { y1: 0, y2: ph, class: 'crosshair', visibility: 'hidden' }, plot);
+    const hit = svg('rect', { x: 0, y: 0, width: pw, height: ph, class: 'hit' }, plot);
+    const tip = h('div', { class: 'chart-tip', hidden: '' });
+    host.replaceChildren(root, tip);
+    const hide = () => {
+      cross.setAttribute('visibility', 'hidden');
+      tip.hidden = true;
+    };
+    hit.addEventListener('pointermove', (ev) => {
+      const r = root.getBoundingClientRect();
+      const px = ((ev.clientX - r.left) / r.width) * W - m.l;
+      let best = xs[0];
+      for (const x of xs) if (Math.abs(X(x) - px) < Math.abs(X(best) - px)) best = x;
+      cross.setAttribute('x1', X(best));
+      cross.setAttribute('x2', X(best));
+      cross.setAttribute('visibility', 'visible');
+      tip.innerHTML = o.tip(best);
+      tip.hidden = false;
+      const left = ((X(best) + m.l) / W) * r.width;
+      tip.style.left = `${Math.min(left + 12, r.width - tip.offsetWidth - 4)}px`;
+      tip.style.top = `${(m.t / H) * r.height}px`;
+    });
+    hit.addEventListener('pointerleave', hide);
+  }
+
+  // ===========================================================================
+  // 9. How the cost grows: measured on random maps (src/growth-data.js).
+  // ===========================================================================
+  (function growth() {
+    const G = window.GrowthData;
+    const rows = G.rows;
+    const fmtN = (v) => (v >= 1e6 ? `${v / 1e6}M` : v >= 1e3 ? `${v / 1e3}k` : String(v));
+    const full = (v) => v.toLocaleString('en-US');
+    const S = { plain: 'Backtracking', fixed: 'Forward checking', cornered: 'Most cornered first' };
+    const SHORT = { plain: 'Backtracking', fixed: 'Fwd checking', cornered: 'Most cornered' };
+    const median = (r, key) => (r.searches[key] ? r.searches[key].q[1] : null);
+    const xAxis = { min: 10, max: 400, log: true, ticks: [10, 20, 50, 100, 200, 400], fmt: String, name: 'regions' };
+    const triesSeries = Object.keys(S).map((key) => ({
+      key,
+      name: S[key],
+      short: SHORT[key],
+      cls: 's-' + key,
+      points: rows.filter((r) => r.searches[key]).map((r) => {
+        const q = r.searches[key].q;
+        return { x: r.n, y: q[1], lo: q[0], hi: q[2], capped: q[1] >= G.cap };
+      }),
+    }));
+    const triesAt = (n) => {
+      const r = rows.find((x) => x.n === n);
+      return Object.keys(S).map((key) => {
+        const v = median(r, key);
+        const txt = v === null ? 'not run' : v >= G.cap ? `stopped at ${full(G.cap)}` : full(v);
+        return `<div><i class="tip-key s-${key}"></i>${S[key]}<b>${txt}</b></div>`;
+      }).join('');
+    };
+    lineChart($('f9-tries'), {
+      label: 'Median tries to finish against the number of regions, log scales',
+      x: xAxis,
+      y: { min: 10, max: 1e6, log: true, ticks: [10, 100, 1e3, 1e4, 1e5, 1e6], fmt: fmtN },
+      series: triesSeries,
+      ref: { ref: true, name: 'One per region', short: 'One per region', cls: 's-ref', dash: true, points: rows.map((r) => ({ x: r.n, y: r.n })) },
+      ceiling: { y: G.cap, label: `stopped at ${full(G.cap)} tries` },
+      tip: (n) => `<h5>${n} regions</h5>${triesAt(n)}<div class="muted">Greedy, DSATUR: ${n} choices</div>`,
+    });
+    const pct = (v) => `${Math.round(v * 100)}%`;
+    lineChart($('f9-stuck'), {
+      label: 'Share of random maps where greedy and DSATUR got stuck, against the number of regions',
+      x: xAxis,
+      y: { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], fmt: pct },
+      series: [
+        { key: 'greedy', name: 'Greedy', cls: 's-greedy', dash: true, points: rows.map((r) => ({ x: r.n, y: r.greedyStuck })) },
+        { key: 'dsatur', name: 'DSATUR', cls: 's-dsatur', points: rows.map((r) => ({ x: r.n, y: r.dsaturStuck })) },
+      ],
+      tip: (n) => {
+        const r = rows.find((x) => x.n === n);
+        return `<h5>${n} regions</h5><div><i class="tip-key s-greedy"></i>Greedy<b>${pct(r.greedyStuck)}</b></div>
+          <div><i class="tip-key s-dsatur"></i>DSATUR<b>${pct(r.dsaturStuck)}</b></div>`;
+      },
+    });
+    const r0 = rows[0];
+    $('f9-caption').textContent =
+      `Random maps: each region is the cell around a random point, with about six neighbors (denser than the maps above). ` +
+      `${r0.maps.rules} maps per size for greedy (random order) and DSATUR, ${r0.maps.search} for the searches. ` +
+      `Shaded: the middle half of the maps. A search stops at ${full(G.cap)} tries; hollow dots reached it.`;
+    let t = `<table><thead><tr><th>Regions</th><th>Greedy stuck</th><th>DSATUR stuck</th>${Object.values(S).map((x) => `<th>${x}<br><small>median tries</small></th>`).join('')}</tr></thead><tbody>`;
+    for (const r of rows) {
+      t += `<tr><td>${r.n}</td><td>${pct(r.greedyStuck)}</td><td>${pct(r.dsaturStuck)}</td>`;
+      for (const key of Object.keys(S)) {
+        const v = median(r, key);
+        t += `<td>${v === null ? '—' : v >= G.cap ? `≥ ${full(G.cap)}` : full(v)}</td>`;
+      }
+      t += '</tr>';
+    }
+    $('f9-table').innerHTML = `<div class="table-scroll">${t}</tbody></table></div>`;
+  })();
+
+  // ===========================================================================
+  // 10. The proof's idea: peel, put back, Kempe chains.
+  // ===========================================================================
+  (function proof() {
+    const b = get('trap');
+    const g = b.graph;
+    const trace = Core.proofTrace(g);
+    const view = new MapView($('f10-map'), b, { labels: 'all' });
+    const readout = $('f10-readout');
+    const peels = trace.steps.filter((s) => s.kind === 'peel').length;
+    const E = g.neighbors.reduce((n, l) => n + l.length, 0) / 2;
+    $('f10-euler').innerHTML = `<div class="stat-row">
+      <div class="stat"><b>${g.n}</b><span>regions</span></div>
+      <div class="stat"><b>${E}</b><span>borders (at most ${3 * g.n - 6})</span></div>
+      <div class="stat"><b>${((2 * E) / g.n).toFixed(1)}</b><span>neighbors on average</span></div></div>`;
+    view.setMorph(0.3);
+    new Player({
+      host: $('f10-player'),
+      length: trace.steps.length,
+      speed: 'normal',
+      onStep: (k, prev) => {
+        const s = trace.steps[k];
+        showStep(view, trace, k, prev, g, {});
+        if (s.kind !== 'chain' && s.kind !== 'swap' && s.kind !== 'blocked') view.showChain([]);
+        const peeled = s.peeled || new Uint8Array(g.n);
+        view.edges.forEach((e) => e.el.classList.toggle('gone', !!(peeled[e.i] || peeled[e.j])));
+        if (s.kind === 'peel') view.setBadges([{ i: s.v, text: `${s.degree} left` }]);
+        const before = k > 0 ? trace.steps[k - 1].colors : s.colors;
+        let html = '';
+        if (s.kind === 'start') html = `<p class="muted">Press play: first take the map apart, then put it back.</p>`;
+        else if (s.kind === 'peel') {
+          html = `<h4>Remove ${nm(g, s.v)}</h4><p>${plural(s.degree, 'neighbor')} left. We take the most connected region that has at most five.</p>`;
+          if (k === peels) html += `<p><b>Now put them back</b>, last removed first.</p>`;
+        } else if (s.kind === 'assign') {
+          const around = g.neighbors[s.v].filter((u) => before[u]).length;
+          html = `<h4>${nm(g, s.v)} comes back</h4>${slots(g, before, s.v, { chosen: s.color })}<p>${plural(around, 'colored neighbor')}.</p>`;
+        } else if (s.kind === 'blocked') {
+          html = `<div class="callout bad"><h4>${nm(g, s.v)} comes back next to all four colors</h4>${slots(g, s.colors, s.v)}
+            <p>Try the ${sw(s.a)}–${sw(s.b)} chain from ${nms(g, s.starts)}: every region linked to them through ${sw(s.a)} and ${sw(s.b)}.
+            It reaches ${nms(g, s.hits)}, so swapping would just trade ${sw(s.a)} for ${sw(s.b)}. Blocked.</p></div>`;
+        } else if (s.kind === 'chain') {
+          html = `<div class="callout chain"><h4>Another chain: ${sw(s.a)}–${sw(s.b)} from ${nms(g, s.starts)}</h4>
+            <p>${plural(s.chain.length, 'region')}, and none is a ${sw(s.b)} neighbor of ${nm(g, s.v)}. Swap ${sw(s.a)} and ${sw(s.b)} inside it.
+            The map stays valid: any region next to the chain but outside it has neither color.</p></div>`;
+        } else if (s.kind === 'swap') {
+          html = `<div class="callout chain"><h4>Swapped</h4><p>The map is still valid, and ${sw(s.a)} is now free for ${nm(g, s.v)}.</p></div>`;
+        } else if (s.kind === 'done') {
+          html = `<div class="callout good"><h4>Four colors</h4><p>${plural(trace.swaps, 'Kempe swap')} needed. One open chain was enough here. With five neighbors every chain can be blocked: that is the gap.</p></div>`;
+        } else html = describe('proof', trace, k, g);
+        readout.innerHTML = html;
+      },
+      tick: (k) => tickOf(trace.steps[k]),
+    });
+  })();
+
+  // ===========================================================================
+  // 11. Playground.
   // ===========================================================================
   (function lab() {
     const ALGOS = [

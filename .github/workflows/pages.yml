@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install dev dependencies (d3-delaunay, for the growth test)
+        run: npm ci
       - name: Build
         run: npm run build
       - name: Test

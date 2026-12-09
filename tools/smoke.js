@@ -72,19 +72,58 @@ const pageUrl = 'file://' + path.join(__dirname, '..', 'dist', 'index.html');
     expect(/Stuck/.test(await text('#f5-status-a')) && /Done/.test(await text('#f5-status-b')), 'section 5: greedy stuck, DSATUR done');
     await shoot('#dsatur', 's5-race');
 
-    // 6: step into the run, then to the end.
-    for (let k = 0; k < 70; k++) await page.locator('#f6-player .pbtn-fwd').click();
-    await shoot('#backtrack', 's6-middle');
-    await page.locator('#f6-player .pbtn-last').click();
-    expect(/Done/.test(await text('#f6-readout')), 'section 6: backtracking finishes');
+    // 6: DSATUR's blind spot: doomed at the fatal step, stuck at the end; the other color finishes.
+    for (let k = 0; k < 14; k++) await page.locator('#f6b-player .pbtn-fwd').click();
+    expect(/Doomed since step/.test(await text('#f6b-readout')), 'section 6: doomed note shown');
+    await shoot('#blind', 's6-doomed');
+    await page.locator('#f6b-player .pbtn-last').click();
+    expect(/Stuck at/.test(await text('#f6b-readout')), 'section 6: DSATUR gets stuck');
+    await page.locator('#f6b-mode .tab').nth(1).click();
+    await page.locator('#f6b-player .pbtn-last').click();
+    expect(/Done/.test(await text('#f6b-readout')), 'section 6: the other color finishes');
+    await page.locator('#f6b-mode .tab').nth(0).click();
 
-    // 7: run the three searches.
+    // 7: step into the run, then to the end.
+    for (let k = 0; k < 70; k++) await page.locator('#f6-player .pbtn-fwd').click();
+    await shoot('#backtrack', 's7-middle');
+    await page.locator('#f6-player .pbtn-last').click();
+    expect(/Done/.test(await text('#f6-readout')), 'section 7: backtracking finishes');
+
+    // 8: run the three searches.
     await page.locator('#f7-run').click();
     await page.waitForTimeout(15000);
-    expect((await page.locator('.trio-stat .ok').count()) === 3, 'section 7: all three searches finish');
-    await shoot('#lookahead', 's7-trio');
+    expect((await page.locator('.trio-stat .ok').count()) === 3, 'section 8: all three searches finish');
+    await shoot('#lookahead', 's8-trio');
 
-    // 8: every method on every map (desktop light only; it is slow).
+    // 9: both charts drawn; hovering shows a tooltip; the table opens.
+    expect((await page.locator('#f9-tries .series .line').count()) === 4, 'section 9: three searches and the reference line');
+    expect((await page.locator('#f9-stuck .series .line').count()) === 2, 'section 9: greedy and DSATUR');
+    await page.locator('#growth').scrollIntoViewIfNeeded();
+    const box = await page.locator('#f9-tries .hit').boundingBox();
+    await page.mouse.move(box.x + box.width * 0.45, box.y + box.height / 2);
+    expect(await page.locator('#f9-tries .chart-tip').isVisible(), 'section 9: tooltip on hover');
+    await page.locator('#growth details summary').click();
+    expect((await page.locator('#f9-table tbody tr').count()) > 10, 'section 9: table of numbers');
+    await shoot('#growth', 's9-growth');
+
+    // 10: the proof's induction: a blocked chain, an open one, and four colors at the end.
+    let sawBlocked = false;
+    let sawChain = false;
+    for (let k = 0; k < 40; k++) {
+      await page.locator('#f10-player .pbtn-fwd').click();
+      const t = await text('#f10-readout');
+      if (/Blocked/.test(t)) sawBlocked = true;
+      if (/Another chain/.test(t)) {
+        sawChain = true;
+        await shoot('#proof', 's10-chain');
+        break;
+      }
+    }
+    expect(sawBlocked && sawChain, 'section 10: a blocked chain, then an open one');
+    await page.locator('#f10-player .pbtn-last').click();
+    expect(/Four colors/.test(await text('#f10-readout')), 'section 10: four colors at the end');
+
+    // 11: every method on every map (desktop light only; it is slow).
     if (tag === 'light-1360') {
       const maps = await page.locator('#lab-maps .tab').count();
       const algos = await page.locator('#lab-algos .tab').count();
@@ -97,10 +136,10 @@ const pageUrl = 'file://' + path.join(__dirname, '..', 'dist', 'index.html');
           if (!/Done|Stuck|Gave up/.test(t)) errors.push(`${tag}: playground map ${m} method ${a} ends with "${t.slice(0, 60)}"`);
         }
       }
-      await page.locator('#lab-maps .tab').nth(7).click();
+      await page.locator('#lab-maps .tab', { hasText: 'Patchwork' }).click();
       await page.locator('#lab-algos .tab').nth(3).click();
       for (let k = 0; k < 40; k++) await page.locator('#lab-player .pbtn-fwd').click();
-      await shoot('#lab', 's10-playground');
+      await shoot('#lab', 's11-playground');
     }
     await page.close();
   }

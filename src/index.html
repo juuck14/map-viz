@@ -14,7 +14,7 @@
     <p class="eyebrow">AI-Based Mathematical Discovery · Visualization</p>
     <h1>Four colors,<br>one at a time</h1>
     <p class="lede">
-      Any map can be colored with four colors so that neighbors never match.
+      Any map can be colored with four colors so that neighbors never match (<a href="#proof">why</a>).
       Finding that coloring is a search. This page draws it.
     </p>
     <p class="hero-key">
@@ -157,9 +157,40 @@
 </section>
 
 <!-- 6 ------------------------------------------------------------------- -->
-<section class="chapter" id="backtrack">
+<section class="chapter" id="blind">
   <div class="prose">
     <p class="num">6</p>
+    <h2>Where most cornered first goes wrong</h2>
+    <p>
+      DSATUR chooses <b>where</b> with care, but always takes the <b>first free color</b>.
+      Here one such color dooms the map several steps before any region runs out.
+    </p>
+  </div>
+  <figure class="fig">
+    <div class="fig-main">
+      <div class="fig-map" id="f6b-map"></div>
+      <div id="f6b-player"></div>
+    </div>
+    <aside class="fig-side">
+      <div class="readout" id="f6b-readout"></div>
+      <div class="tabs small" id="f6b-mode"></div>
+      <div class="note promise">
+        <h4>What each rule promises</h4>
+        <dl>
+          <div><dt>Greedy</dt><dd>At most one color more than the most neighbors any region has. Some order always works; finding it is the problem.</dd></div>
+          <div><dt>DSATUR</dt><dd>Never wrong when two colors are enough (Brélaz, 1979). No promise for four.</dd></div>
+          <div><dt>Peeling (§10)</dt><dd>Never more than six.</dd></div>
+          <div><dt>Four on every map</dt><dd>None of them.</dd></div>
+        </dl>
+      </div>
+    </aside>
+  </figure>
+</section>
+
+<!-- 7 ------------------------------------------------------------------- -->
+<section class="chapter" id="backtrack">
+  <div class="prose">
+    <p class="num">7</p>
     <h2>Backtracking: undo and try again</h2>
     <p>
       At a dead end, undo the last choice and try its next color. Every try is a branch.
@@ -181,10 +212,10 @@
   </figure>
 </section>
 
-<!-- 7 ------------------------------------------------------------------- -->
+<!-- 8 ------------------------------------------------------------------- -->
 <section class="chapter" id="lookahead">
   <div class="prose">
-    <p class="num">7</p>
+    <p class="num">8</p>
     <h2>Most of the search was wasted</h2>
     <p>
       Backtracking sees a dead region only when it gets there. <b>Forward checking</b> sees
@@ -201,10 +232,85 @@
   </figure>
 </section>
 
-<!-- 8 ------------------------------------------------------------------- -->
+<!-- 9 ------------------------------------------------------------------- -->
+<section class="chapter" id="growth">
+  <div class="prose">
+    <p class="num">9</p>
+    <h2>How the cost grows</h2>
+    <p>
+      Greedy and DSATUR make one choice per region, but get stuck more often as maps grow.
+      The searches never get stuck, but each one hits a wall: past some size, the tries explode.
+    </p>
+  </div>
+  <figure class="fig fig-wide">
+    <div class="charts">
+      <div class="chart-box">
+        <h3>Tries to finish <small>median, random maps</small></h3>
+        <div class="chart" id="f9-tries"></div>
+      </div>
+      <div class="chart-box">
+        <h3>Maps where it got stuck <small>random maps</small></h3>
+        <div class="chart" id="f9-stuck"></div>
+      </div>
+    </div>
+    <figcaption id="f9-caption"></figcaption>
+    <details class="numbers"><summary>Show the numbers</summary><div id="f9-table"></div></details>
+  </figure>
+  <div class="cost-grid">
+    <div class="note">
+      <h4>Work for a map of <i>n</i> regions</h4>
+      <dl class="costs">
+        <div><dt>Greedy</dt><dd><b><i>n</i></b> choices, each checking its neighbors. A map has fewer than 3<i>n</i> borders (§10), so the work grows like <i>n</i>.</dd></div>
+        <div><dt>DSATUR</dt><dd>Each choice first looks for the most cornered region: about <b><i>n</i>²</b>.</dd></div>
+        <div><dt>Searches</dt><dd>Up to <b>4<sup><i>n</i></sup></b> tries. Looking ahead moves the wall; it does not remove it.</dd></div>
+      </dl>
+    </div>
+    <div class="note">
+      <h4>How hard is it with <i>k</i> colors?</h4>
+      <ol class="ladder">
+        <li><b>2</b><span>Easy: color one region, and each border forces the next.</span></li>
+        <li><b>3</b><span>NP-complete, even for maps (Garey, Johnson and Stockmeyer, 1976). No fast method is known.</span></li>
+        <li><b>4</b><span>Always possible (§10). A coloring can be found in about <i>n</i>² steps (Robertson, Sanders, Seymour and Thomas, 1996), with a method built on the proof's 633 cases.</span></li>
+        <li><b>5</b><span>About <i>n</i> steps (Chiba, Nishizeki and Saito, 1981).</span></li>
+        <li><b>6</b><span>About <i>n</i> steps: peel and put back (§10).</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ------------------------------------------------------------------ -->
+<section class="chapter" id="proof">
+  <div class="prose">
+    <p class="num">10</p>
+    <h2>Why four colors are always enough</h2>
+    <p>
+      So far we trusted the theorem. The idea of its proof: every map has a region with at
+      most <b>five</b> neighbors. Remove it, color the rest, put it back.
+    </p>
+  </div>
+  <figure class="fig">
+    <div class="fig-main">
+      <div class="fig-map" id="f10-map"></div>
+      <div id="f10-player"></div>
+    </div>
+    <aside class="fig-side">
+      <div class="readout" id="f10-euler"></div>
+      <div class="readout" id="f10-readout"></div>
+    </aside>
+  </figure>
+  <ol class="proof-steps">
+    <li><h4>Some region has at most five neighbors</h4><p>Euler's formula: a map with <i>n</i> regions has at most 3<i>n</i> − 6 borders. So the average region has fewer than six neighbors.</p></li>
+    <li><h4>Six colors: easy</h4><p>Peel such regions off one by one, then put them back in reverse. Each comes back next to at most five colors.</p></li>
+    <li><h4>Four or five: swap a chain</h4><p>A region coming back next to all four colors gets room from a <b>Kempe chain</b>: swap two colors in a connected group that uses only those two. With four neighbors this always works (Kempe, 1879).</p></li>
+    <li><h4>The gap at five</h4><p>With five neighbors, one swap can fail, and Kempe's fix for it was wrong (Heawood, 1890). The same idea proves <b>five</b> colors suffice.</p></li>
+    <li><h4>The proof (1976)</h4><p>Appel and Haken replaced “one region” by a list of 1,936 configurations. Every map contains one (a counting argument), and each can be removed and put back (checked by computer). Today: 633 configurations (1996), and a proof checked by machine (Gonthier, 2005).</p></li>
+  </ol>
+</section>
+
+<!-- 11 ------------------------------------------------------------------ -->
 <section class="chapter" id="lab">
   <div class="prose">
-    <p class="num">8</p>
+    <p class="num">11</p>
     <h2>Playground</h2>
     <p>Any map, any method.</p>
   </div>
@@ -235,7 +341,7 @@
   <h2>About this page</h2>
   <dl class="about-grid">
     <div><dt>For</dt><dd>People who know the Four Color Theorem by name, but not graph theory.</dd></div>
-    <div><dt>Message</dt><dd>A coloring always exists, but finding it is a search. Looking ahead shrinks it from 9,254 tries to 30.</dd></div>
+    <div><dt>Message</dt><dd>A coloring always exists, but finding it is a search. Looking ahead shrinks it from 9,254 tries to 30, but no rule here avoids the wall for good.</dd></div>
     <div><dt>Why a picture</dt><dd>“Stuck” and “wasted” are hard to explain and easy to see: stripes run out, branches turn red.</dd></div>
     <div><dt>Look</dt><dd>One visual language (bare, striped, dead), one figure per idea. Colors checked for color blindness, in light and dark.</dd></div>
     <div><dt>Workflow</dt><dd>Semi-autonomous: the AI wrote and tested the code; I reviewed the page and decided what to change.</dd></div>
@@ -247,7 +353,7 @@
     <h3>AI use</h3>
     <dl class="ai-facts">
       <div><dt>Tool</dt><dd>Claude Code (cloud) · Claude Opus 5.5</dd></div>
-      <div><dt>Conversations</dt><dd>25 messages in 3 sessions</dd></div>
+      <div><dt>Conversations</dt><dd>27 messages in 4 sessions</dd></div>
       <div><dt>AI did</dt><dd>All code (algorithms, map generator, figures), the tests, palette checks, first drafts of the text.</dd></div>
       <div><dt>I did</dt><dd>Topic and proposal, the critique behind each rebuild, what to keep and what to cut.</dd></div>
     </dl>
@@ -257,6 +363,7 @@
       <li><time datetime="2026-11-14">Nov 14</time>Rebuilt as a story in one visual language</li>
       <li><time datetime="2026-11-17">Nov 17</time>Published on GitHub Pages</li>
       <li><time datetime="2026-11-29">Nov 29–30</time>Less text; this section; two sections cut</li>
+      <li><time datetime="2026-12-09">Dec 9</time>Where DSATUR fails; how the cost grows; the proof's idea</li>
     </ol>
   </div>
 </footer>
@@ -264,6 +371,7 @@
 <!-- inline: core.js -->
 <!-- inline: checker.js -->
 <!-- inline: maps-data.js -->
+<!-- inline: growth-data.js -->
 <!-- inline: view-map.js -->
 <!-- inline: view-tree.js -->
 <!-- inline: player.js -->
