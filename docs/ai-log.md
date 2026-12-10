@@ -394,3 +394,7 @@ during its final review, so they are counted in that project's prompt summary, n
     [3] gained its pages (Illinois J. Math. 21 (1977) 429–567, Part II with J. Koch).
   - Prompt summary error #7 no longer says every cited result was checked in the
     original papers.
+- The note and the prompt summary were rewritten in Korean, so that all submitted
+  documents (math and visualization) are in one language and one format. The page itself
+  stays in English. Content is unchanged except that the prompt summary's session table now
+  has a model column, like the math project's.

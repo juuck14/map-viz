@@ -1,62 +1,64 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>20263282_SeojinPark_PromptSummary</title>
+<title>20263282_박서진_시각화_프롬프트요약</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<h1>Prompt Summary (Visualization Project)</h1>
+<h1>프롬프트 요약 (시각화 프로젝트)</h1>
 <table class="info">
-<tr><td>Course</td><td>AI-Based Mathematical Discovery (AIM.60003)</td><td>Student ID</td><td>20263282</td></tr>
-<tr><td>Name</td><td>Seojin Park</td><td>Date</td><td>2026. 12. 10.</td></tr>
+<tr><td>과목</td><td>인공지능기반수학발견 (AIM.60003)</td><td>학번</td><td>20263282</td></tr>
+<tr><td>이름</td><td>박서진</td><td>제출일</td><td>2026. 12. 10.</td></tr>
 </table>
-<p>Project: an interactive web page on map coloring algorithms and the Four Color Theorem.</p>
+<p>주제: 지도 색칠 알고리즘과 4색 정리를 다루는 인터랙티브 웹 페이지</p>
 
-<h2>1. Tool and model</h2>
-<p>The project was built with Claude Code, run in cloud sessions that worked directly in the GitHub repository juuck14/map-viz. The model was Claude Opus 5.5 in sessions 1, 2, and 4. Session 3 started on Claude Opus 5.5 and was switched to Claude Sonnet 5.5 partway through. In total there were 4 sessions and 30 typed messages (6, 5, 14, and 5), counted on December 9, 2026. The final edits on December 10 (student ID, the model line on the page, the note on hand-checking, and this format) were made in the math project’s session and are counted in its prompt summary. The prompts below are summarized; the full log is not included.</p>
-
-<h2>2. Sessions</h2>
-<p class="caption">Table 1. Sessions, messages, and the purpose of the prompts</p>
+<h2>1. 사용 환경</h2>
+<p>모든 작업은 Claude Code 클라우드 세션에 GitHub 저장소(juuck14/map-viz)를 연결해서 하였다. 모델은 세션 1, 2, 4에서 Claude Opus 5.5였고, 세션 3은 Claude Opus 5.5로 시작해 도중에 Claude Sonnet 5.5로 바꾸었다. 세션은 4개, 본인이 입력한 프롬프트는 모두 30개이며 2026년 12월 9일에 세었다. 12월 10일의 마지막 수정(학번, 페이지의 모델 표기, 손 확인 문장, 제출 문서의 양식과 언어 통일)은 수학 프로젝트의 세션에서 하였고 그쪽 프롬프트 요약에 포함하였다. 아래 프롬프트는 요약이며 전체 기록은 싣지 않았다.</p>
+<p class="caption">표 1. 세션별 모델과 프롬프트 수</p>
 <table>
-<thead><tr><th style="width:9%">Session</th><th style="width:13%">Dates</th><th style="width:11%">Messages</th><th style="width:67%">Purpose of the prompts</th></tr></thead>
+<thead><tr><th style="width:7%">세션</th><th style="width:14%">기간</th><th style="width:20%">모델</th><th style="width:47%">목적</th><th style="width:12%">프롬프트</th></tr></thead>
 <tbody>
-<tr><td class="c">1</td><td class="c">Oct 28~29</td><td class="num">6</td><td>Read the proposal and course files and plan the work. Build the demo for November 1 (manual coloring, graph view, greedy coloring, backtracking). Make the maps more varied, show the computation, and add more algorithms.</td></tr>
-<tr><td class="c">2</td><td class="c">Nov 14~17</td><td class="num">5</td><td>I judged that the page did not teach anything and asked for it to be rebuilt so that the mechanism of each algorithm is visible at a glance. Publish the page on GitHub Pages and package the demo.</td></tr>
-<tr><td class="c">3</td><td class="c">Nov 29~30</td><td class="num">14</td><td>Add the course notices on AI use. Prepare for the presentation. Shorten the text, remove the sections on peeling and Kempe chains, add a section describing how the page was made, and write a talk script and a guide to the site.</td></tr>
-<tr><td class="c">4</td><td class="c">Dec 9</td><td class="num">5</td><td>Organize the final submission. Respond to feedback: add time complexity, cases where DSATUR fails, and the idea of the proof (Sections 6, 9, and 10). Check the cited results against the sources; I supplied one paper that could not be downloaded automatically.</td></tr>
-<tr><td colspan="2">Total</td><td class="num">30</td><td></td></tr>
+<tr><td class="c">1</td><td class="c">10/28~10/29</td><td>Claude Opus 5.5</td><td>제안서와 수업 자료를 읽고 계획 수립. 11월 1일 데모 제작(직접 색칠, 그래프 보기, 탐욕 색칠, 백트래킹). 지도를 다양하게 하고 계산 과정을 보이며 알고리즘 추가</td><td class="num">6</td></tr>
+<tr><td class="c">2</td><td class="c">11/14~11/17</td><td>Claude Opus 5.5</td><td>페이지가 아무것도 가르쳐 주지 못한다고 판단하여 각 알고리즘의 원리가 한눈에 보이도록 다시 만들게 함. GitHub Pages 공개와 데모 정리</td><td class="num">5</td></tr>
+<tr><td class="c">3</td><td class="c">11/29~11/30</td><td>Claude Opus 5.5, 이후 Claude Sonnet 5.5</td><td>AI 사용에 관한 수업 공지 반영, 발표 준비. 본문을 줄이고 벗겨내기와 Kempe 사슬 절을 뺌. 페이지를 만든 과정을 설명하는 절, 발표 대본, 사이트 안내 작성</td><td class="num">14</td></tr>
+<tr><td class="c">4</td><td class="c">12/09</td><td>Claude Opus 5.5</td><td>최종 제출 정리. 피드백 반영: 시간 복잡도, DSATUR가 실패하는 경우, 증명의 아이디어(6, 9, 10절) 추가. 인용한 결과를 출처와 대조(자동으로 받을 수 없던 논문 하나는 본인이 올림)</td><td class="num">5</td></tr>
+<tr><td colspan="4">합계</td><td class="num">30</td></tr>
 </tbody>
 </table>
 
-<h2>3. How the work was organized</h2>
-<p>In the first prompt I gave the proposal and the course files and asked for a plan. The AI proposed a single HTML file, algorithms recorded as step-by-step traces, an independent checker, and a log of AI use, and I approved this plan. Each later session started from my assessment of the page as it was, not from a request for specific code. When the page worked but did not explain anything (November 14), I asked for a rebuild instead of small fixes. The repository kept the state between sessions: the README, a log of decisions and errors, and the tests.</p>
-<p>Results were verified as follows. Every step of every algorithm run is checked against an adjacency list that the page itself does not use. Numerical claims on the page are covered by tests. Errors were deliberately introduced into the code to confirm that the tests detect them. The page was tested in a browser in light mode, dark mode, and at phone width. I traced the small examples by hand.</p>
+<h2>2. 작업 방식</h2>
+<h3>2.1 첫 프롬프트와 계획</h3>
+<p>첫 프롬프트에서 제안서와 수업 자료를 주고 계획을 세우게 하였다. AI는 단일 HTML 파일, 단계별 기록으로 저장되는 알고리즘 실행, 독립적인 검사기, AI 사용 기록을 제안하였고 본인이 이 계획을 승인하였다.</p>
+<h3>2.2 세션 이어가기</h3>
+<p>이후 세션은 특정 코드를 요청하기보다 그때의 페이지에 대한 본인의 평가에서 시작하였다. 11월 14일에는 페이지가 동작은 하지만 설명하는 것이 없어서, 작은 수정 대신 다시 만들라고 하였다. 세션 사이의 상태는 저장소의 README, 결정과 오류 기록, 테스트에 남겼다.</p>
+<h3>2.3 검증 기준</h3>
+<p>모든 알고리즘 실행의 모든 단계를 페이지가 쓰지 않는 별도의 인접 목록으로 검사한다. 페이지의 수치는 테스트로 확인한다. 코드에 일부러 오류를 넣어 테스트가 잡아내는지 확인하였다. 브라우저에서 밝은 모드, 어두운 모드, 휴대폰 폭으로 확인하였다. 작은 예는 본인이 손으로 따라가 확인하였다.</p>
 
-<h2>4. Division of work</h2>
-<p class="caption">Table 2. Division of work by function</p>
+<h2>3. 역할 분담</h2>
+<p class="caption">표 2. 기능별 역할 분담</p>
 <table>
-<thead><tr><th style="width:16%">Part</th><th style="width:42%">AI</th><th style="width:42%">Me</th></tr></thead>
+<thead><tr><th style="width:16%">구분</th><th style="width:42%">AI</th><th style="width:42%">본인</th></tr></thead>
 <tbody>
-<tr><td class="c">Code</td><td>Algorithms, map generator, figures, build script</td><td>-</td></tr>
-<tr><td class="c">Tests</td><td>Tests, checker, color checks, error-injection runs</td><td>Required an independent checker in the proposal</td></tr>
-<tr><td class="c">Text</td><td>First drafts of the page text</td><td>Requested cuts; edited the section on how the page was made</td></tr>
-<tr><td class="c">Design</td><td>Proposed the striped regions and the search-tree view</td><td>Rejected the first version; chose what to keep and remove</td></tr>
-<tr><td class="c">Mathematics</td><td>Traced the examples step by step in the tests</td><td>Chose the topic and wrote the proposal; traced the small examples by hand</td></tr>
+<tr><td class="c">코드</td><td>알고리즘, 지도 생성기, 그림, 빌드 스크립트</td><td>-</td></tr>
+<tr><td class="c">테스트</td><td>테스트, 검사기, 색각 이상 대비 검사, 오류 주입 실행</td><td>제안서에서 독립적인 검사기를 요구</td></tr>
+<tr><td class="c">본문</td><td>페이지 본문 초안</td><td>분량 축소 요청, 제작 과정 절 수정</td></tr>
+<tr><td class="c">설계</td><td>줄무늬 영역과 탐색 트리 보기 제안</td><td>첫 판을 반려하고 남길 것과 뺄 것을 결정</td></tr>
+<tr><td class="c">수학</td><td>테스트에서 예를 단계별로 추적</td><td>주제 선정과 제안서 작성, 작은 예를 손으로 추적</td></tr>
 </tbody>
 </table>
 
-<h2>5. Errors found in the AI’s output</h2>
+<h2>4. AI 결과물에서 찾은 오류</h2>
 <ol>
-<li>Kempe-chain repair never ran on any map, because the first design could never get stuck. This was found by measurement and the design was changed.</li>
-<li>Forward checking with the most-constrained-first rule never backtracked, so its benefit could not be seen. It is now also run in the fixed order used by backtracking.</li>
-<li>The first color palette failed a color-blindness check.</li>
-<li>The text of one section said that all three searches used the same order; one of them chooses its own.</li>
-<li>Several layout errors were found on screenshots.</li>
-<li>The first demonstration of Kempe chains only swapped chains of a single region, which did not show the idea. It now shows a blocked chain and then a chain that can be swapped.</li>
-<li>The log described cited results as checked before any source had been read, and gave the year of Gonthier’s formal proof as 2005 instead of 2008 (corrected from bibliographic records). The page also gave the number of configurations in the Appel–Haken proof as 1,936, a number the AI did not take from any source; Robin Thomas’s page on the later proof gives 1,476, and the page was corrected. Afterwards the NP-completeness result was checked in the paper I uploaded, the quadratic algorithm and the count 1,476 in Thomas’s summary, and the other references by title and year only.</li>
-<li>The page named only Claude Opus 5.5, although part of session 3 ran on Claude Sonnet 5.5. Corrected on December 10.</li>
+<li>Kempe 사슬로 고치는 단계가 어떤 지도에서도 실행되지 않았다. 처음 설계에서는 탐색이 막히는 일이 없었기 때문이다. 측정으로 찾아내 설계를 바꾸었다.</li>
+<li>가장 제약이 큰 영역을 먼저 고르는 전방 검사가 한 번도 되돌아가지 않아서 장점이 보이지 않았다. 지금은 백트래킹과 같은 고정 순서로도 실행한다.</li>
+<li>처음 색 구성이 색각 이상 대비 검사를 통과하지 못하였다.</li>
+<li>한 절의 본문에 세 탐색이 모두 같은 순서를 쓴다고 적혀 있었으나, 그중 하나는 순서를 스스로 정한다.</li>
+<li>화면 캡처에서 배치 오류 여러 개를 찾았다.</li>
+<li>Kempe 사슬의 첫 시연은 영역 하나짜리 사슬만 바꾸어서 아이디어가 드러나지 않았다. 지금은 막힌 사슬을 보인 뒤 바꿀 수 있는 사슬을 보인다.</li>
+<li>기록에는 출처를 읽기 전부터 인용 결과를 확인했다고 적혀 있었고, Gonthier의 형식 증명 연도가 2008년이 아닌 2005년으로 적혀 있었다(서지 정보로 정정). 페이지는 Appel–Haken 증명의 배치 수를 출처 없이 1,936개로 적었는데, Robin Thomas의 이후 증명 소개 페이지에는 1,476개로 나와 있어 고쳤다. 그 뒤 NP-완전성 결과는 본인이 올린 논문에서, 이차 시간 알고리즘과 1,476은 Thomas의 요약에서 확인하였고, 나머지 참고문헌은 제목과 연도만 확인하였다.</li>
+<li>세션 3의 일부가 Claude Sonnet 5.5로 진행되었는데 페이지에는 Claude Opus 5.5만 적혀 있었다. 12월 10일에 고쳤다.</li>
 </ol>
 
 </body>
