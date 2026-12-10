@@ -383,5 +383,5 @@ during its final review, so they are counted in that project's prompt summary, n
   Dec 9.
 - The author traced the small examples by hand; the page, the note and the prompt summary
   now say so.
-- The note and the prompt summary moved from Markdown to `docs/submission/*.html`, rendered
-  by `node docs/submission/build.js` in the same format as the math project's report.
+- The note and the prompt summary moved from Markdown to `docs/print/*.html`, rendered
+  by `node docs/print/build.js` in the same format as the math project's report.

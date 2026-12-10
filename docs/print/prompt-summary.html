@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>20263282_SeojinPark_PromptSummary</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Prompt Summary (Visualization Project)</h1>
+<table class="info">
+<tr><td>Course</td><td>AI-Based Mathematical Discovery (AIM.60003)</td><td>Student ID</td><td>20263282</td></tr>
+<tr><td>Name</td><td>Seojin Park</td><td>Date</td><td>2026. 12. 10.</td></tr>
+</table>
+<p>Project: an interactive web page on map coloring algorithms and the Four Color Theorem.</p>
+
+<h2>1. Tool and model</h2>
+<p>The project was built with Claude Code, run in cloud sessions that worked directly in the GitHub repository juuck14/map-viz. The model was Claude Opus 5.5 in sessions 1, 2, and 4. Session 3 started on Claude Opus 5.5 and was switched to Claude Sonnet 5.5 partway through. In total there were 4 sessions and 30 typed messages (6, 5, 14, and 5), counted on December 9, 2026. The final edits on December 10 (student ID, the model line on the page, the note on hand-checking, and this format) were made in the math project’s session and are counted in its prompt summary. The prompts below are summarized; the full log is not included.</p>
+
+<h2>2. Sessions</h2>
+<p class="caption">Table 1. Sessions, messages, and the purpose of the prompts</p>
+<table>
+<thead><tr><th style="width:9%">Session</th><th style="width:13%">Dates</th><th style="width:11%">Messages</th><th style="width:67%">Purpose of the prompts</th></tr></thead>
+<tbody>
+<tr><td class="c">1</td><td class="c">Oct 28~29</td><td class="num">6</td><td>Read the proposal and course files and plan the work. Build the demo for November 1 (manual coloring, graph view, greedy coloring, backtracking). Make the maps more varied, show the computation, and add more algorithms.</td></tr>
+<tr><td class="c">2</td><td class="c">Nov 14~17</td><td class="num">5</td><td>I judged that the page did not teach anything and asked for it to be rebuilt so that the mechanism of each algorithm is visible at a glance. Publish the page on GitHub Pages and package the demo.</td></tr>
+<tr><td class="c">3</td><td class="c">Nov 29~30</td><td class="num">14</td><td>Add the course notices on AI use. Prepare for the presentation. Shorten the text, remove the sections on peeling and Kempe chains, add a section describing how the page was made, and write a talk script and a guide to the site.</td></tr>
+<tr><td class="c">4</td><td class="c">Dec 9</td><td class="num">5</td><td>Organize the final submission. Respond to feedback: add time complexity, cases where DSATUR fails, and the idea of the proof (Sections 6, 9, and 10). Check the cited results against the sources; I supplied one paper that could not be downloaded automatically.</td></tr>
+<tr><td colspan="2">Total</td><td class="num">30</td><td></td></tr>
+</tbody>
+</table>
+
+<h2>3. How the work was organized</h2>
+<p>In the first prompt I gave the proposal and the course files and asked for a plan. The AI proposed a single HTML file, algorithms recorded as step-by-step traces, an independent checker, and a log of AI use, and I approved this plan. Each later session started from my assessment of the page as it was, not from a request for specific code. When the page worked but did not explain anything (November 14), I asked for a rebuild instead of small fixes. The repository kept the state between sessions: the README, a log of decisions and errors, and the tests.</p>
+<p>Results were verified as follows. Every step of every algorithm run is checked against an adjacency list that the page itself does not use. Numerical claims on the page are covered by tests. Errors were deliberately introduced into the code to confirm that the tests detect them. The page was tested in a browser in light mode, dark mode, and at phone width. I traced the small examples by hand.</p>
+
+<h2>4. Division of work</h2>
+<p class="caption">Table 2. Division of work by function</p>
+<table>
+<thead><tr><th style="width:16%">Part</th><th style="width:42%">AI</th><th style="width:42%">Me</th></tr></thead>
+<tbody>
+<tr><td class="c">Code</td><td>Algorithms, map generator, figures, build script</td><td>-</td></tr>
+<tr><td class="c">Tests</td><td>Tests, checker, color checks, error-injection runs</td><td>Required an independent checker in the proposal</td></tr>
+<tr><td class="c">Text</td><td>First drafts of the page text</td><td>Requested cuts; edited the section on how the page was made</td></tr>
+<tr><td class="c">Design</td><td>Proposed the striped regions and the search-tree view</td><td>Rejected the first version; chose what to keep and remove</td></tr>
+<tr><td class="c">Mathematics</td><td>Traced the examples step by step in the tests</td><td>Chose the topic and wrote the proposal; traced the small examples by hand</td></tr>
+</tbody>
+</table>
+
+<h2>5. Errors found in the AI’s output</h2>
+<ol>
+<li>Kempe-chain repair never ran on any map, because the first design could never get stuck. This was found by measurement and the design was changed.</li>
+<li>Forward checking with the most-constrained-first rule never backtracked, so its benefit could not be seen. It is now also run in the fixed order used by backtracking.</li>
+<li>The first color palette failed a color-blindness check.</li>
+<li>The text of one section said that all three searches used the same order; one of them chooses its own.</li>
+<li>Several layout errors were found on screenshots.</li>
+<li>The first demonstration of Kempe chains only swapped chains of a single region, which did not show the idea. It now shows a blocked chain and then a chain that can be swapped.</li>
+<li>The log described cited results as checked before any source had been read, and gave the year of Gonthier’s formal proof as 2005 instead of 2008. The page also gave the number of configurations in the Appel–Haken proof as 1,936; the source gives 1,476. Both were corrected. All cited results were then checked against the original papers or the authors’ own description.</li>
+<li>The page named only Claude Opus 5.5, although part of session 3 ran on Claude Sonnet 5.5. Corrected on December 10.</li>
+</ol>
+
+</body>
+</html>
