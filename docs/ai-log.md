@@ -398,3 +398,7 @@ during its final review, so they are counted in that project's prompt summary, n
   documents (math and visualization) are in one language and one format. The page itself
   stays in English. Content is unchanged except that the prompt summary's session table now
   has a model column, like the math project's.
+- Second review: the note now names the three searches (backtracking, forward checking,
+  most-cornered-first forward checking), the audience matches the page ("know the theorem
+  by name"), and error 1 in the prompt summary names the step that never got stuck
+  (coloring back after peeling).
