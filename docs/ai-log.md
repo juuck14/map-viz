@@ -372,3 +372,16 @@ mode and at 390 px, and runs all 7 methods on all 8 maps, with no page errors.
       this one Opus 5.5) and the message count (30 in 4 sessions, as of the fifth message
       of this session).
 - [ ] Re-trace the golden examples by hand (carried over).
+
+## 2026-12-10 — final edits, made from the math project's session
+
+These edits were requested in the math project's Claude Code session (Claude Opus 5.5)
+during its final review, so they are counted in that project's prompt summary, not here.
+
+- Student ID added to the note and the prompt summary.
+- The page's AI-use line now also names Claude Sonnet 5.5 (part of session 3), as flagged on
+  Dec 9.
+- The author traced the small examples by hand; the page, the note and the prompt summary
+  now say so.
+- The note and the prompt summary moved from Markdown to `docs/submission/*.html`, rendered
+  by `node docs/submission/build.js` in the same format as the math project's report.
