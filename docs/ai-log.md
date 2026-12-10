@@ -385,3 +385,12 @@ during its final review, so they are counted in that project's prompt summary, n
   now say so.
 - The note and the prompt summary moved from Markdown to `docs/print/*.html`, rendered
   by `node docs/print/build.js` in the same format as the math project's report.
+- Independent review of the note and the prompt summary against this log:
+  - Note §2: "no region runs out of colors before step 16" (it said step 17; DSATUR
+    notices at step 17, but a region runs out at step 16).
+  - Note §4 now names the models.
+  - Literature status is now stated per reference: [2] read in the uploaded paper, [4]
+    through Robin Thomas's summary, [1] and [3] by bibliographic record only. Reference
+    [3] gained its pages (Illinois J. Math. 21 (1977) 429–567, Part II with J. Koch).
+  - Prompt summary error #7 no longer says every cited result was checked in the
+    original papers.
